@@ -1,0 +1,104 @@
+@model List<DharmaPatro.Models.Review>
+@{
+    ViewData["Title"] = "Reviews";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Reviews";
+    var filterType = ViewBag.FilterType as string ?? "";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="card-title-dp mb-0"><i class="fa-solid fa-star-half-stroke"></i> Reviews</h2>
+    <div class="dp-tabs">
+        <a href="/Admin/Reviews" class="dp-tab @(filterType == "" ? "active" : "")">All</a>
+        <a href="/Admin/Reviews?type=Pandit" class="dp-tab @(filterType == "Pandit" ? "active" : "")">Pandit Reviews</a>
+        <a href="/Admin/Reviews?type=Platform" class="dp-tab @(filterType == "Platform" ? "active" : "")">Platform Reviews</a>
+    </div>
+</div>
+
+@if (TempData["RoleSuccess"] != null)
+{
+    <div class="alert alert-success py-2" role="alert">@TempData["RoleSuccess"]</div>
+}
+
+<div class="content-card">
+    @if (Model.Count == 0)
+    {
+        <div class="dp-empty">
+            <div class="dp-empty-ic"><i class="fa-solid fa-star-half-stroke"></i></div>
+            <h3>No Reviews Yet</h3>
+            <p>No reviews found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+        <table class="dp-table2">
+            <thead><tr><th>Reviewer</th><th>Type</th><th>Target</th><th>Rating</th><th>Comment</th><th>Approved</th><th>Actions</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>
+                            @(r.User?.FullName ?? "—")
+                            @if (r.UserId != null)
+                            {
+                                var roles = (List<string>?)ViewBag.RolesByUser?[r.UserId] ?? new List<string>();
+                                var role = roles.Contains("Pandit") ? "Pandit" : roles.Contains("Admin") ? "Admin" : roles.Contains("SuperAdmin") ? "Super Admin" : "User";
+                                <div>
+                                    <span class="dp-badge @(role == "Pandit" ? "dp-badge-g" : "dp-badge-s")" style="font-size:0.7rem;padding:2px 8px;">@role</span>
+                                </div>
+                                <div><a asp-action="UserProfile" asp-route-id="@r.UserId" class="dp-btn dp-btn-ghost dp-btn-sm" style="padding:2px 10px;font-size:0.75rem;"><i class="fa-solid fa-user"></i> View Profile</a></div>
+                            }
+                        </td>
+                        <td>
+                            @if (r.Type == DharmaPatro.Models.ReviewType.Platform)
+                            {
+                                <span class="dp-badge dp-badge-s" style="font-size:0.75rem;"><i class="fa-solid fa-globe"></i> Platform</span>
+                            }
+                            else
+                            {
+                                <span class="dp-badge dp-badge-g" style="font-size:0.75rem;"><i class="fa-solid fa-user-tie"></i> Pandit</span>
+                            }
+                        </td>
+                        <td>@(r.Pandit?.FullName ?? "DharmaPatro")</td>
+                        <td>@r.Rating / 5</td>
+                        <td style="max-width:280px;">
+                            @r.Comment
+                            @if (!string.IsNullOrEmpty(r.ReplyText))
+                            {
+                                <div class="mt-2 p-2 rounded" style="background:var(--cream-100);border-left:3px solid var(--gold-400);font-size:0.85rem;">
+                                    <div style="font-weight:700;"><i class="fa-solid fa-reply me-1"></i>@(!string.IsNullOrEmpty(r.RepliedByName) ? r.RepliedByName : "Reply")</div>
+                                    @r.ReplyText
+                                </div>
+                            }
+                        </td>
+                        <td><span class="dp-badge @(r.IsApproved ? "dp-badge-g" : "dp-badge-n")">@(r.IsApproved ? "Yes" : "No")</span></td>
+                        <td style="min-width:200px;">
+                            <div class="d-flex gap-2 flex-wrap">
+                                <form asp-action="ToggleReview" method="post" asp-antiforgery="true" class="d-inline">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <button class="dp-btn @(r.IsApproved ? "dp-btn-danger" : "dp-btn-primary") dp-btn-sm">@(r.IsApproved ? "Unapprove" : "Approve")</button>
+                                </form>
+                                <button type="button" class="dp-btn dp-btn-ghost dp-btn-sm" data-bs-toggle="collapse" data-bs-target="#reply-@r.Id" aria-expanded="false">
+                                    <i class="fa-solid fa-reply"></i> @(string.IsNullOrEmpty(r.ReplyText) ? "Reply" : "Edit Reply")
+                                </button>
+                                <form asp-action="ReviewDelete" method="post" asp-antiforgery="true" class="d-inline" onsubmit="return confirm('Delete this review?');">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <button class="dp-btn dp-btn-danger dp-btn-sm">Delete</button>
+                                </form>
+                            </div>
+                            <div class="collapse mt-2" id="reply-@r.Id">
+                                <form asp-action="ReviewReply" method="post" asp-antiforgery="true">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="type" value="@filterType" />
+                                    <textarea name="reply" rows="2" class="dp-textarea" maxlength="1000">@r.ReplyText</textarea>
+                                    <button type="submit" class="dp-btn dp-btn-primary dp-btn-sm mt-1"><i class="fa-solid fa-paper-plane"></i> Post Reply</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    }
+</div>

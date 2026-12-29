@@ -1,0 +1,176 @@
+@model DharmaPatro.ViewModels.BookingViewModel
+@{
+    ViewData["Title"] = "Book a Pandit";
+    ViewData["HeroIcon"] = "fa-regular fa-calendar-check";
+    ViewData["HeroCrumb"] = "Book a Puja";
+    ViewData["HeroCrumbHref"] = "/Pandit";
+    var initials = string.Concat((Model.Pandit?.FullName ?? "P").Where(char.IsUpper).Take(2));
+}
+@await Html.PartialAsync("_PageHero", new { Title = "Book Your Puja", Subtitle = Model.Pandit?.FullName })
+
+<div class="container-dp section-pad">
+    <div class="stepbar mb-4">
+        <span class="step-dot done">1</span><span class="step-line"></span>
+        <span class="step-dot done">2</span><span class="step-line"></span>
+        <span class="step-dot active">3</span><span class="step-line"></span>
+        <span class="step-dot">4</span><span class="step-line"></span>
+        <span class="step-dot">5</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="dp-card">
+                <h4 class="dp-card-title"><i class="fa-regular fa-clipboard"></i>Booking Details</h4>
+                <form asp-action="Create" method="post" asp-antiforgery="true">
+                    <input type="hidden" asp-for="PanditId" />
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="dp-field"><label asp-for="ServiceId">Select Service <span class="req">*</span></label></div>
+                            <select asp-for="ServiceId" class="dp-select" asp-items="@(new SelectList(Model.Services, "Id", "Name"))">
+                                <option value="">-- Select a service --</option>
+                            </select>
+                            <span asp-validation-for="ServiceId" class="text-danger" style="font-size:0.8rem;"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="dp-field"><label asp-for="BookingDate">Select Date <span class="req">*</span></label></div>
+                            <input asp-for="BookingDate" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" class="dp-input" />
+                            <span asp-validation-for="BookingDate" class="text-danger" style="font-size:0.8rem;"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="dp-field"><label asp-for="BookingTime">Select Time <span class="req">*</span></label></div>
+                            <select asp-for="BookingTime" class="dp-select">
+                                @for (int h = 6; h <= 19; h++)
+                                {
+                                    <option value="@TimeSpan.FromHours(h)">@((new DateTime(1,1,1,h,0,0)).ToString("hh:mm tt"))</option>
+                                }
+                            </select>
+                            <span asp-validation-for="BookingTime" class="text-danger" style="font-size:0.8rem;"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="dp-field"><label asp-for="CustomerName">Your Name <span class="req">*</span></label></div>
+                            <input asp-for="CustomerName" class="dp-input" />
+                            <span asp-validation-for="CustomerName" class="text-danger" style="font-size:0.8rem;"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="dp-field"><label asp-for="Phone">Phone <span class="req">*</span></label></div>
+                            <input asp-for="Phone" class="dp-input" />
+                            <span asp-validation-for="Phone" class="text-danger" style="font-size:0.8rem;"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="dp-field"><label asp-for="Address">Address</label></div>
+                            <input asp-for="Address" class="dp-input" />
+                        </div>
+
+                        <div class="col-12">
+                            <div class="dp-field"><label asp-for="Notes">Notes (optional)</label></div>
+                            <textarea asp-for="Notes" class="dp-textarea" rows="3"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger" style="font-size:0.8rem;"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4 pt-3" style="border-top:1px solid var(--border-c);">
+                        <a asp-controller="Pandit" asp-action="Index" class="dp-btn dp-btn-ghost"><i class="fa-solid fa-arrow-left"></i> Cancel</a>
+                        <button type="submit" class="dp-btn dp-btn-primary"><i class="fa-regular fa-calendar-check"></i> Confirm Booking</button>
+                    </div>
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger mt-3 mb-0" role="alert"></div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="dp-card" style="position:sticky;top:24px;">
+                <h4 class="dp-card-title"><i class="fa-solid fa-sheet-plastic"></i>Order Summary</h4>
+                @if (Model.Pandit != null)
+                {
+                    <div style="display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--border-c);">
+                        @if (!string.IsNullOrEmpty(Model.Pandit.ProfilePhoto))
+                        {
+                            <img src="@Model.Pandit.ProfilePhoto" alt="Profile" class="dp-avatar" style="width:56px;height:56px;" />
+                        }
+                        else
+                        {
+                            <span class="dp-avatar" style="width:56px;height:56px;">@initials</span>
+                        }
+                        <div>
+                            <div style="font-weight:700;color:var(--text-1);">@Model.Pandit.FullName</div>
+                            <div style="font-size:0.82rem;color:var(--text-3);"><i class="fa-solid fa-location-dot"></i> @Model.Pandit.Location</div>
+                            <div style="font-size:0.82rem;color:var(--text-3);"><i class="fa-solid fa-star" style="color:var(--accent-500);"></i> @Model.Pandit.Rating.ToString("0.0") (@Model.Pandit.ReviewCount reviews)</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;padding:14px 0;border-bottom:1px solid var(--border-c);">
+                        <div class="d-flex justify-content-between" style="padding:5px 0;font-size:0.88rem;">
+                            <span style="color:var(--text-3);">Experience</span>
+                            <span style="color:var(--text-1);font-weight:600;">@Model.Pandit.ExperienceYears+ Years</span>
+                        </div>
+                        <div class="d-flex justify-content-between" style="padding:5px 0;font-size:0.88rem;">
+                            <span style="color:var(--text-3);">Availability</span>
+                            <span style="color:var(--text-1);font-weight:600;">@(Model.Pandit.IsAvailable ? "Available" : "Not Available")</span>
+                        </div>
+                        <div class="d-flex justify-content-between" style="padding:5px 0;font-size:0.88rem;" id="basePriceRow">
+                            <span style="color:var(--text-3);">Base Fee</span>
+                            <span style="color:var(--text-1);font-weight:600;">NPR @Model.Pandit.BasePrice.ToString("N0")</span>
+                        </div>
+                        <div class="d-flex justify-content-between" style="padding:5px 0;font-size:0.88rem;display:none;" id="servicePriceRow">
+                            <span style="color:var(--text-3);">Service Fee</span>
+                            <span style="color:var(--text-1);font-weight:600;" id="servicePriceVal">—</span>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 0 4px;">
+                        <span style="font-weight:700;color:var(--text-1);font-size:1rem;">Estimated Total</span>
+                        <span style="font-weight:800;color:var(--brand-700);font-family:var(--font-display);font-size:1.35rem;" id="totalPrice">NPR @Model.Pandit.BasePrice.ToString("N0")</span>
+                    </div>
+                    <p style="font-size:0.75rem;color:var(--text-3);margin:4px 0 14px;">Final price is confirmed by the pandit after you book. Travel may cost extra.</p>
+                }
+                else
+                {
+                    <p style="color:var(--text-3);font-size:0.88rem;">Pandit information is unavailable.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @if (Model.Pandit != null && Model.Pandit.Services != null)
+    {
+        <script>
+            (function () {
+                var prices = {};
+                @foreach (var ps in Model.Pandit.Services.Where(s => s.ReligiousService != null))
+                {
+                    <text>prices[@ps.ReligiousService!.Id] = @ps.Price;</text>
+                }
+                var basePrice = @Model.Pandit.BasePrice;
+                var sel = document.getElementById('ServiceId');
+                var totalEl = document.getElementById('totalPrice');
+                var priceRow = document.getElementById('servicePriceRow');
+                var baseRow = document.getElementById('basePriceRow');
+                var priceVal = document.getElementById('servicePriceVal');
+                function updateTotal() {
+                    var id = parseInt(sel.value, 10);
+                    if (id && prices[id]) {
+                        priceRow.style.display = 'flex';
+                        baseRow.style.display = 'none';
+                        priceVal.textContent = 'NPR ' + prices[id].toLocaleString('en-US');
+                        totalEl.textContent = 'NPR ' + prices[id].toLocaleString('en-US');
+                    } else {
+                        priceRow.style.display = 'none';
+                        baseRow.style.display = 'flex';
+                        totalEl.textContent = 'NPR ' + basePrice.toLocaleString('en-US');
+                    }
+                }
+                if (sel) { sel.addEventListener('change', updateTotal); }
+            })();
+        </script>
+    }
+}

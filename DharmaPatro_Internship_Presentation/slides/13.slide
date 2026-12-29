@@ -1,0 +1,58 @@
+<Slide style={{ width: 1280, height: 720, backgroundColor: '#FFFFFF', position: 'relative', padding: 0, fontFamily: 'Calibri' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, backgroundColor: '#E00000' }} />
+    <Image src="assets/watermark_bust.png" style={{ position: 'absolute', top: 150, left: 415, width: 450, opacity: 0.28 }} />
+
+    <Box style={{ position: 'absolute', top: 56, left: 0, width: 1280, height: 588, padding: '30px 64px 0 64px', display: 'flex', flexDirection: 'column' }}>
+        <Box style={{ height: 56, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 6, height: 36, backgroundColor: '#E00000' }} />
+                <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#E00000' }}>Results &amp; recommendations</Text>
+            </Box>
+            <Text style={{ fontSize: 13, color: '#5F5F5F' }}>13 / 14</Text>
+        </Box>
+
+        <Box style={{ height: 482, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' }}>What was delivered</Text>
+
+            <Box style={{ display: 'flex', flexDirection: 'row', gap: 24, marginTop: 18 }}>
+                <Box style={{ width: 368, height: 126, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '20px 24px' }}>
+                    <Text style={{ fontSize: 44, fontWeight: 'bold', color: '#E00000' }}>10</Text>
+                    <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>Database migrations applied</Text>
+                    <Text style={{ fontSize: 12, color: '#5F5F5F', marginTop: 4 }}>From the first schema to the final refinement</Text>
+                </Box>
+                <Box style={{ width: 368, height: 126, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '20px 24px' }}>
+                    <Text style={{ fontSize: 44, fontWeight: 'bold', color: '#E00000' }}>86</Text>
+                    <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>Razor views delivered</Text>
+                    <Text style={{ fontSize: 12, color: '#5F5F5F', marginTop: 4 }}>Public, member, pandit and administrator surfaces</Text>
+                </Box>
+                <Box style={{ width: 368, height: 126, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '20px 24px' }}>
+                    <Text style={{ fontSize: 44, fontWeight: 'bold', color: '#E00000' }}>9</Text>
+                    <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>Defects diagnosed and fixed</Text>
+                    <Text style={{ fontSize: 12, color: '#5F5F5F', marginTop: 4 }}>Each traced to its root cause and verified</Text>
+                </Box>
+            </Box>
+
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A', marginTop: 28 }}>Recommendations to the organization</Text>
+
+            <Box style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <Box style={{ height: 46, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#F7F4F2', borderRadius: 6, padding: '0 20px' }}>
+                    <Box style={{ width: 8, height: 8, backgroundColor: '#E00000' }} />
+                    <Text style={{ fontSize: 14, color: '#1A1A1A' }}>Add automated integration tests for the authorization model and the booking workflow</Text>
+                </Box>
+                <Box style={{ height: 46, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#F7F4F2', borderRadius: 6, padding: '0 20px' }}>
+                    <Box style={{ width: 8, height: 8, backgroundColor: '#E00000' }} />
+                    <Text style={{ fontSize: 14, color: '#1A1A1A' }}>Commission editorial review of the seeded religious content before public release</Text>
+                </Box>
+                <Box style={{ height: 46, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#F7F4F2', borderRadius: 6, padding: '0 20px' }}>
+                    <Box style={{ width: 8, height: 8, backgroundColor: '#E00000' }} />
+                    <Text style={{ fontSize: 14, color: '#1A1A1A' }}>Introduce a continuous-integration pipeline and maintain a lightweight threat model</Text>
+                </Box>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 644, left: 0, width: 1280, height: 76, borderTop: '2px solid #E00000', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '0 64px' }}>
+        <Image src="assets/lincoln_logo.png" style={{ height: 46, width: 176 }} />
+        <Image src="assets/texas_logo.png" style={{ height: 46, width: 132 }} />
+    </Box>
+</Slide>

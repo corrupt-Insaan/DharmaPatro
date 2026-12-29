@@ -1,0 +1,84 @@
+@{
+    ViewData["Title"] = "Send Notification";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Notifications";
+    var users = (List<DharmaPatro.Models.ApplicationUser>?)ViewBag.Users ?? new();
+}
+<h2 class="card-title-dp"><i class="fa-regular fa-bell"></i> Send Notification</h2>
+
+@if (TempData["NotifError"] != null)
+{
+    <div class="alert alert-danger py-2" role="alert">@TempData["NotifError"]</div>
+}
+
+<div class="content-card">
+    <form asp-action="SendNotification" method="post" asp-antiforgery="true">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label class="form-label">Link (optional)</label>
+                    <input name="link" class="dp-input" placeholder="/Account/Profile" />
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="dp-field">
+                    <label class="form-label">Send To</label>
+                    <div class="d-flex flex-wrap gap-4 mb-2">
+                        <label class="mb-0"><input type="radio" name="sendTo" value="all-users" onchange="toggleRecipients(this.value)" /> 📣 All Users</label>
+                        <label class="mb-0"><input type="radio" name="sendTo" value="all-pandits" onchange="toggleRecipients(this.value)" /> 👳 All Pandits</label>
+                        <label class="mb-0"><input type="radio" name="sendTo" value="specific" checked onchange="toggleRecipients(this.value)" /> 🎯 Specific Users &amp; Pandits</label>
+                    </div>
+                    <div id="specificBox">
+                        <input id="userSearch" class="dp-input mb-2" placeholder="Search user or pandit by name/email..." oninput="filterUserOptions(this.value)" />
+                        <select name="userIds" id="userSelect" multiple size="7" class="dp-select">
+                            @foreach (var u in users)
+                            {
+                                <option value="@u.Id">@u.Email (@(u.FullName ?? "—"))</option>
+                            }
+                        </select>
+                        <div class="dp-hint">Hold Ctrl/Cmd and click to select multiple users and pandits.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label class="form-label">Title <span class="req">*</span></label>
+                    <input name="title" class="dp-input" required />
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label class="form-label">Message <span class="req">*</span></label>
+                    <textarea name="message" class="dp-textarea" rows="4" required></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <a asp-action="Notifications" class="dp-btn dp-btn-ghost">Cancel</a>
+            <button type="submit" class="dp-btn dp-btn-primary"><i class="fa-solid fa-paper-plane"></i> Send Notification</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function toggleRecipients(value) {
+        var box = document.getElementById('specificBox');
+        if (value === 'specific') {
+            box.style.display = '';
+        } else {
+            box.style.display = 'none';
+            var sel = document.getElementById('userSelect');
+            for (var i = 0; i < sel.options.length; i++) sel.options[i].selected = false;
+        }
+    }
+    function filterUserOptions(q) {
+        var specific = document.getElementById('specific');
+        if (specific) specific.checked = true;
+        var term = (q || '').toLowerCase();
+        var options = document.querySelectorAll('#userSelect option');
+        for (var i = 0; i < options.length; i++) {
+            var match = options[i].textContent.toLowerCase().indexOf(term) > -1;
+            options[i].style.display = match ? '' : 'none';
+        }
+    }
+</script>

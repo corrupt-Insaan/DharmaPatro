@@ -1,0 +1,76 @@
+@model DharmaPatro.Models.Mantra
+@{
+    ViewData["Title"] = "Add Mantra";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Mantras";
+    var categories = (List<DharmaPatro.Models.MantraCategory>?)ViewBag.Categories ?? new();
+}
+<h2 class="card-title-dp"><i class="fa-solid fa-om"></i> Add Mantra</h2>
+<div class="content-card">
+    <form asp-action="MantraCreate" method="post" asp-antiforgery="true">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-md-8">
+                <div class="dp-field">
+                    <label asp-for="Title">Title <span class="req">*</span></label>
+                    <input asp-for="Title" class="dp-input" />
+                    <span asp-validation-for="Title" class="dp-error"></span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="dp-field">
+                    <label asp-for="CategoryId">Category <span class="req">*</span></label>
+                    <select asp-for="CategoryId" class="dp-select" asp-items="@(new SelectList(categories, "Id", "Name"))">
+                        <option value="">-- Select --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label asp-for="SanskritText">Sanskrit Text</label>
+                    <textarea asp-for="SanskritText" class="dp-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="NepaliMeaning">Nepali Meaning</label>
+                    <textarea asp-for="NepaliMeaning" class="dp-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="EnglishMeaning">English Meaning</label>
+                    <textarea asp-for="EnglishMeaning" class="dp-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label asp-for="Benefits">Benefits</label>
+                    <textarea asp-for="Benefits" class="dp-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label asp-for="ChantingProcedure">Chanting Procedure</label>
+                    <textarea asp-for="ChantingProcedure" class="dp-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="AudioUrl">Audio URL</label>
+                    <input asp-for="AudioUrl" class="dp-input" />
+                </div>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label class="form-check-label" asp-for="IsActive">Active</label>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <a asp-action="Mantras" class="dp-btn dp-btn-ghost">Cancel</a>
+            <button type="submit" class="dp-btn dp-btn-primary"><i class="fa-solid fa-save"></i> Save</button>
+        </div>
+    </form>
+</div>

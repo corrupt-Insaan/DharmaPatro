@@ -1,0 +1,102 @@
+@model List<DharmaPatro.Models.Notification>
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Notifications";
+    var selectedStatus = ViewData["SelectedStatus"] as string ?? "";
+    var selectedSearch = ViewData["SelectedSearch"] as string ?? "";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="card-title-dp mb-0"><i class="fa-regular fa-bell"></i> Notifications</h2>
+    <a asp-action="NotificationCompose" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-paper-plane"></i> Send</a>
+</div>
+
+@if (TempData["NotifSuccess"] != null)
+{
+    <div class="alert alert-success py-2" role="alert">@TempData["NotifSuccess"]</div>
+}
+@if (TempData["NotifError"] != null)
+{
+    <div class="alert alert-danger py-2" role="alert">@TempData["NotifError"]</div>
+}
+
+<div class="content-card mb-3">
+    <form method="get" asp-action="Notifications" class="d-flex flex-wrap gap-2 align-items-end">
+        <div class="dp-field" style="flex:1;min-width:220px;">
+            <label>Search</label>
+            <input name="search" value="@selectedSearch" class="dp-input" placeholder="Search by title, message, audience or user..." />
+        </div>
+        <div class="dp-field" style="min-width:150px;">
+            <label>Status</label>
+            <select name="status" class="dp-select">
+                <option value="">All</option>
+                <option value="read" selected="@(selectedStatus == "read")">Read</option>
+                <option value="unread" selected="@(selectedStatus == "unread")">Unread</option>
+            </select>
+        </div>
+        <button type="submit" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-magnifying-glass me-1"></i>Filter</button>
+        @if (!string.IsNullOrEmpty(selectedSearch) || !string.IsNullOrEmpty(selectedStatus))
+        {
+            <a href="/Admin/Notifications" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-xmark me-1"></i>Clear</a>
+        }
+    </form>
+</div>
+
+<div class="content-card">
+    @if (Model.Count == 0)
+    {
+        <div class="dp-empty">
+            <div class="dp-empty-ic"><i class="fa-regular fa-bell"></i></div>
+            <h3>No Notifications</h3>
+            <p>No notifications found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="notif-list">
+            @foreach (var n in Model)
+            {
+                <div class="notif-item @(!n.IsRead ? "unread" : "notif-read")">
+                    <div class="notif-ic"><i class="fa-regular fa-bell"></i></div>
+                    <div class="notif-body">
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <h5 style="margin:0;">@n.Title</h5>
+                            @if (!string.IsNullOrEmpty(n.RecipientType))
+                            {
+                                <span class="dp-badge dp-badge-n" style="font-size:0.7rem;padding:2px 8px;"><i class="fa-solid fa-bullhorn me-1"></i>@n.RecipientType</span>
+                            }
+                            @if (n.IsRead)
+                            {
+                                <span class="dp-badge dp-badge-n" style="font-size:0.7rem;padding:2px 8px;">Read</span>
+                            }
+                            else
+                            {
+                                <span class="dp-badge dp-badge-w" style="font-size:0.7rem;padding:2px 8px;">Unread</span>
+                            }
+                        </div>
+                        <p>@n.Message</p>
+                        <div class="notif-time">
+                            @if (!string.IsNullOrEmpty(n.RecipientType))
+                            {
+                                <span>@n.RecipientType</span>
+                            }
+                            else if (n.User != null)
+                            {
+                                <a asp-action="UserProfile" asp-route-id="@n.User.Id" style="color:inherit;">To: @n.User.Email</a>
+                            }
+                            <span> • @n.CreatedAt.ToString("MMMM dd, yyyy hh:mm tt")</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(n.Link))
+                        {
+                            <a href="@n.Link" class="dp-btn dp-btn-ghost dp-btn-sm mt-1"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open</a>
+                        }
+                    </div>
+                    <form asp-action="NotificationDelete" method="post" asp-antiforgery="true" class="ms-2">
+                        <input type="hidden" name="id" value="@n.Id" />
+                        <button type="submit" class="dp-btn dp-btn-danger dp-btn-sm">Delete</button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+</div>

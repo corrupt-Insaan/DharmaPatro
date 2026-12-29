@@ -1,0 +1,70 @@
+@model DharmaPatro.Models.Mantra
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["HeroIcon"] = "fa-solid fa-spa";
+    ViewData["HeroCrumb"] = "Mantra Library";
+    ViewData["HeroCrumbHref"] = "/Mantra";
+}
+@await Html.PartialAsync("_PageHero", new { Title = Model.Title, Subtitle = Model.Category?.Name })
+
+<div class="container-dp section-pad">
+    <div class="content-card">
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+            <span class="dp-badge status-confirmed">@Model.Category?.Name</span>
+            <a class="btn-dp-outline btn-sm ms-auto" asp-action="Index"><i class="fa-solid fa-arrow-left"></i> All Mantras</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.SanskritText))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-om"></i> Sanskrit Text</h4>
+                <div class="sanskrit-text">@Model.SanskritText</div>
+            </div>
+        </div>
+    }
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Meaning</h3>
+        <div class="info-list">
+            @if (!string.IsNullOrEmpty(Model.NepaliMeaning))
+            {
+                <div class="info-row"><span class="info-label">Nepali</span><span class="info-value">@Model.NepaliMeaning</span></div>
+            }
+            @if (!string.IsNullOrEmpty(Model.EnglishMeaning))
+            {
+                <div class="info-row"><span class="info-label">English</span><span class="info-value">@Model.EnglishMeaning</span></div>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Benefits))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-star"></i> Benefits</h4>
+                <p>@Model.Benefits</p>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ChantingProcedure))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-hands-praying"></i> Chanting Procedure</h4>
+                <p>@Model.ChantingProcedure</p>
+            </div>
+        </div>
+    }
+
+    <div class="content-card text-center">
+        <div class="feature-icon" style="width:58px;height:58px;margin:0 auto 16px;"><i class="fa-solid fa-headphones-simple"></i></div>
+        <h3 class="card-title-dp text-center" style="border-bottom:none;">Listen &amp; Learn</h3>
+        <p class="text-muted">Audio chanting available soon.</p>
+        <div class="d-inline-block p-3 rounded-circle" style="background:var(--gold-300);">
+            <i class="fa-solid fa-play" style="color:var(--maroon-800);font-size:1.6rem;"></i>
+        </div>
+    </div>
+</div>

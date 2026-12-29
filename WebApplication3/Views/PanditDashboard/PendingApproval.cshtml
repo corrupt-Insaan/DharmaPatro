@@ -1,0 +1,27 @@
+@model DharmaPatro.Models.Pandit
+@{
+    ViewData["Title"] = "Pending Approval";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Dashboard";
+}
+
+<div class="dp-card" style="max-width:560px;margin:48px auto;text-align:center;padding:40px 28px;">
+    <div style="width:80px;height:80px;margin:0 auto 24px;background:var(--warn-bg);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+        <i class="fa-solid fa-clock" style="font-size:2rem;color:var(--warn);"></i>
+    </div>
+    <h2 style="margin:0 0 10px;font-family:var(--font-display);color:var(--text-1);font-weight:800;font-size:1.4rem;">Account Pending Approval</h2>
+    <p style="color:var(--text-3);margin:0 auto 24px;max-width:420px;font-size:0.92rem;line-height:1.6;">Your pandit account has been created successfully. An administrator will review and approve your account shortly. You will be able to access your dashboard once approved.</p>
+
+    <div style="background:var(--bg-surface-2);border-radius:14px;padding:18px;max-width:380px;margin:0 auto;">
+        <div style="font-size:0.82rem;color:var(--text-3);"><strong style="color:var(--text-1);">Name:</strong> @Model.FullName</div>
+        <div style="font-size:0.82rem;color:var(--text-3);margin-top:6px;"><strong style="color:var(--text-1);">Email:</strong> @Model.Email</div>
+    </div>
+
+    <div class="d-flex gap-2 justify-content-center" style="margin-top:24px;">
+        <a href="/PanditDashboard/Setup" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-pen me-1"></i> Edit Profile</a>
+        <form asp-controller="Account" asp-action="Logout" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-right-from-bracket me-1"></i> Sign Out</button>
+        </form>
+    </div>
+</div>

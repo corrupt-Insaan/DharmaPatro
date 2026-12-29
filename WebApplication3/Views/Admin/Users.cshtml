@@ -1,0 +1,103 @@
+@model List<DharmaPatro.ViewModels.UserRoleViewModel>
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Users";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Users";
+    var isSuperAdmin = User.IsInRole("SuperAdmin");
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var currentUser = await UserManager.FindByIdAsync(currentUserId!);
+    var userPermissions = currentUser != null && !string.IsNullOrEmpty(currentUser.Permissions)
+        ? currentUser.Permissions.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).ToList()
+        : new List<string>();
+    var canDelete = isSuperAdmin || userPermissions.Contains("Users", StringComparer.OrdinalIgnoreCase);
+    var selectedSearch = ViewData["SelectedSearch"] as string ?? "";
+    var selectedYear = ViewData["SelectedYear"] as int?;
+    var selectedMonth = ViewData["SelectedMonth"] as int?;
+    var availableYears = ViewData["AvailableYears"] as List<int> ?? new List<int>();
+}
+<h2 class="card-title-dp"><i class="fa-solid fa-users"></i> Users</h2>
+
+@if (TempData["RoleError"] != null)
+{
+    <div class="alert alert-danger py-2" role="alert">@TempData["RoleError"]</div>
+}
+
+<div class="content-card mb-3">
+    <form method="get" asp-action="Users" class="d-flex flex-wrap gap-2 align-items-end">
+        <div class="dp-field" style="flex:1;min-width:220px;">
+            <label>Search</label>
+            <input name="search" value="@selectedSearch" class="dp-input" placeholder="Search by name, email, or phone..." />
+        </div>
+        <div class="dp-field">
+            <label>Month</label>
+            <select name="month" class="dp-select" style="width:130px;">
+                <option value="">All Months</option>
+                @for (var m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(selectedMonth == m)">@(System.Globalization.CultureInfo.InvariantCulture.DateTimeFormat.GetMonthName(m))</option>
+                }
+            </select>
+        </div>
+        <div class="dp-field">
+            <label>Year</label>
+            <select name="year" class="dp-select" style="width:110px;">
+                <option value="">All Years</option>
+                @foreach (var y in availableYears)
+                {
+                    <option value="@y" selected="@(selectedYear == y)">@y</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
+        @if (!string.IsNullOrEmpty(selectedSearch) || selectedYear.HasValue || selectedMonth.HasValue)
+        {
+            <a href="/Admin/Users" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-xmark me-1"></i>Clear</a>
+        }
+    </form>
+</div>
+
+<div class="content-card">
+    @if (Model.Count == 0)
+    {
+        <div class="dp-empty">
+            <div class="dp-empty-ic"><i class="fa-solid fa-users"></i></div>
+            <h3>No Users Found</h3>
+            <p>No users match your search.</p>
+        </div>
+    }
+    else
+    {
+    <div class="table-responsive">
+    <table class="dp-table2">
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th>@if (canDelete) { <th class="text-end">Actions</th> }</tr></thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.FullName</td>
+                    <td>@u.Email</td>
+                    <td>@u.PhoneNumber</td>
+                    <td>@u.CreatedAt.ToString("MMM dd, yyyy")</td>
+                    @if (canDelete)
+                    {
+                        <td class="text-end">
+                            <div class="d-flex gap-1 justify-content-end">
+                                <a href="/Admin/UserProfile/@u.UserId" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-eye me-1"></i>View Profile</a>
+                                <form asp-action="DeleteUser" method="post" asp-antiforgery="true"
+                                      onsubmit="return confirm('Delete this user?');">
+                                    <input type="hidden" name="id" value="@u.UserId" />
+                                    <button class="dp-btn dp-btn-danger dp-btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+    }
+</div>

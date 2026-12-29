@@ -1,0 +1,261 @@
+@model DharmaPatro.ViewModels.DashboardViewModel
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = User.IsInRole("SuperAdmin") ? "Super Admin Dashboard" : "Admin Dashboard";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Dashboard";
+    var isSuperAdmin = User.IsInRole("SuperAdmin");
+    var adminUser = await UserManager.GetUserAsync(User);
+    var firstName = adminUser?.FullName?.Split(' ').FirstOrDefault() ?? "Admin";
+}
+
+<div class="dp-page-title">@(isSuperAdmin ? "Super Admin Dashboard" : "Admin Dashboard")</div>
+<div class="dp-page-sub">Welcome back, <strong>@firstName</strong>. Here is an overview of your platform.</div>
+
+<div class="dp-grid-4 mb-4">
+    <a class="dp-stat" href="/Admin/Users">
+        <div class="dp-stat-ic"><i class="fa-solid fa-users"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.TotalUsers.ToString("N0")</div>
+            <div class="dp-stat-label">Total Users</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/Admin/Pandits">
+        <div class="dp-stat-ic tint-gold"><i class="fa-solid fa-user-tie"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.TotalPandits</div>
+            <div class="dp-stat-label">Total Pandits</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/Admin/Bookings">
+        <div class="dp-stat-ic tint-blue"><i class="fa-regular fa-calendar-check"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.TotalBookings</div>
+            <div class="dp-stat-label">Total Bookings</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/Admin/Bookings?status=Completed">
+        <div class="dp-stat-ic tint-green"><i class="fa-solid fa-circle-check"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.CompletedBookings</div>
+            <div class="dp-stat-label">Completed</div>
+        </div>
+    </a>
+</div>
+
+<div class="dp-grid-4 mb-4">
+    <a class="dp-stat" href="/Admin/Bookings?status=Pending">
+        <div class="dp-stat-ic"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.PendingBookings</div>
+            <div class="dp-stat-label">Pending</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/Admin/Bookings?status=Confirmed">
+        <div class="dp-stat-ic tint-gold"><i class="fa-solid fa-check-double"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.ConfirmedBookings</div>
+            <div class="dp-stat-label">Confirmed</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/Admin/Festivals">
+        <div class="dp-stat-ic tint-blue"><i class="fa-solid fa-star"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.TotalFestivals</div>
+            <div class="dp-stat-label">Festivals</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/Admin/Mantras">
+        <div class="dp-stat-ic tint-green"><i class="fa-solid fa-om"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.TotalMantras</div>
+            <div class="dp-stat-label">Mantras</div>
+        </div>
+    </a>
+</div>
+
+<div class="dp-grid-2 mb-4">
+    <div class="dp-card">
+        <div class="dp-card-head">
+            <h4 class="dp-card-title"><i class="fa-solid fa-chart-column"></i>Bookings by Month</h4>
+            <div class="d-flex align-items-center gap-1">
+                <a href="/Admin/Dashboard?bookingYear=@(Model.SelectedBookingYear - 1)&usersYear=@Model.SelectedUsersYear" class="dp-btn dp-btn-ghost dp-btn-sm" style="width:30px;height:30px;padding:0;border-radius:8px;"><i class="fa-solid fa-chevron-left" style="font-size:0.65rem;"></i></a>
+                <span style="font-weight:600;font-size:0.85rem;min-width:40px;text-align:center;">@Model.SelectedBookingYear</span>
+                <a href="/Admin/Dashboard?bookingYear=@(Model.SelectedBookingYear + 1)&usersYear=@Model.SelectedUsersYear" class="dp-btn dp-btn-ghost dp-btn-sm" style="width:30px;height:30px;padding:0;border-radius:8px;"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem;"></i></a>
+            </div>
+        </div>
+        <div class="d-flex gap-3 mb-2" style="font-size:0.78rem;color:var(--text-2);">
+            <span><strong>@Model.BookingsYearTotal</strong> total</span>
+            <span><strong>@Model.BookingsMonthlyAvg</strong> avg/mo</span>
+            @if (Model.BookingsChangePct != 0)
+            {
+                <span class="dp-stat-delta @(Model.BookingsChangePct > 0 ? "up" : "down")"><strong>@(Model.BookingsChangePct > 0 ? "↑" : "↓") @Math.Abs(Model.BookingsChangePct)%</strong> vs @(Model.SelectedBookingYear - 1)</span>
+            }
+        </div>
+        <div style="position:relative;height:210px;"><canvas id="bookingsChart"></canvas></div>
+        <div class="mt-3 text-center">
+            <a href="/Admin/Bookings?year=@Model.SelectedBookingYear" class="dp-btn dp-btn-primary dp-btn-sm">View Details</a>
+        </div>
+    </div>
+    <div class="dp-card">
+        <div class="dp-card-head">
+            <h4 class="dp-card-title"><i class="fa-solid fa-users-line"></i>Users by Month</h4>
+            <div class="d-flex align-items-center gap-1">
+                <a href="/Admin/Dashboard?usersYear=@(Model.SelectedUsersYear - 1)&bookingYear=@Model.SelectedBookingYear" class="dp-btn dp-btn-ghost dp-btn-sm" style="width:30px;height:30px;padding:0;border-radius:8px;"><i class="fa-solid fa-chevron-left" style="font-size:0.65rem;"></i></a>
+                <span style="font-weight:600;font-size:0.85rem;min-width:40px;text-align:center;">@Model.SelectedUsersYear</span>
+                <a href="/Admin/Dashboard?usersYear=@(Model.SelectedUsersYear + 1)&bookingYear=@Model.SelectedBookingYear" class="dp-btn dp-btn-ghost dp-btn-sm" style="width:30px;height:30px;padding:0;border-radius:8px;"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem;"></i></a>
+            </div>
+        </div>
+        <div class="d-flex gap-3 mb-2" style="font-size:0.78rem;color:var(--text-2);">
+            <span><strong>@Model.UsersYearTotal</strong> total</span>
+            <span><strong>@Model.UsersMonthlyAvg</strong> avg/mo</span>
+            @if (Model.UsersChangePct != 0)
+            {
+                <span class="dp-stat-delta @(Model.UsersChangePct > 0 ? "up" : "down")"><strong>@(Model.UsersChangePct > 0 ? "↑" : "↓") @Math.Abs(Model.UsersChangePct)%</strong> vs @(Model.SelectedUsersYear - 1)</span>
+            }
+        </div>
+        <div style="position:relative;height:210px;"><canvas id="usersChart"></canvas></div>
+        <div class="mt-3 text-center">
+            <a href="/Admin/Users?year=@Model.SelectedUsersYear" class="dp-btn dp-btn-primary dp-btn-sm">View Details</a>
+        </div>
+    </div>
+</div>
+
+<div class="dp-grid-2">
+    <div class="dp-card">
+        <h4 class="dp-card-title"><i class="fa-solid fa-ranking-star"></i>Popular Services</h4>
+        @if (Model.PopularServices.Count == 0)
+        {
+            <div class="dp-empty">
+                <div class="dp-empty-ic"><i class="fa-regular fa-calendar"></i></div>
+                <h3>No bookings yet</h3>
+                <p>Popular services will appear here once bookings are made.</p>
+            </div>
+        }
+        else
+        {
+            <div style="display:flex;flex-direction:column;">
+                @foreach (var s in Model.PopularServices)
+                {
+                    var guideUrl = s.PujaGuideId.HasValue ? "/Admin/PujaView/" + s.PujaGuideId.Value : "/Admin/Pujas";
+                    <a href="@guideUrl" style="text-decoration:none;color:inherit;">
+                        <div class="d-flex justify-content-between align-items-center" style="padding:12px 0;border-bottom:1px solid var(--border-c);">
+                            <span style="color:var(--text-1);font-weight:500;">@s.Name</span>
+                            <span class="dp-badge dp-badge-g">@s.Count</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+    <div class="dp-card">
+        <h4 class="dp-card-title"><i class="fa-solid fa-chart-pie"></i>Booking Status</h4>
+        @if (Model.BookingStatus.Count == 0)
+        {
+            <div class="dp-empty">
+                <div class="dp-empty-ic"><i class="fa-regular fa-calendar"></i></div>
+                <h3>No data yet</h3>
+                <p>Booking status distribution will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div style="display:flex;flex-direction:column;">
+                @foreach (var s in Model.BookingStatus)
+                {
+                    <a href="/Admin/Bookings?status=@s.Key" style="text-decoration:none;color:inherit;">
+                        <div class="d-flex justify-content-between align-items-center" style="padding:12px 0;border-bottom:1px solid var(--border-c);">
+                            <span class="dp-badge dp-badge-n">@s.Key</span>
+                            <span style="color:var(--text-1);font-weight:700;">@s.Value</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.BookingsByMonth.Select(x => x.Label)));
+        const bookingsData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.BookingsByMonth.Select(x => x.Value)));
+        const bookingsPrev = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.BookingsByMonthPrevYear.Select(x => x.Value)));
+        const usersData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.UsersByMonth.Select(x => x.Value)));
+        const usersPrev = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.UsersByMonthPrevYear.Select(x => x.Value)));
+        const bookingSelectedYear = @Model.SelectedBookingYear;
+        const usersSelectedYear = @Model.SelectedUsersYear;
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const gridColor = 'rgba(120,100,90,' + (isDark ? '0.10' : '0.07') + ')';
+        const tickColor = isDark ? '#a8938d' : '#8a766d';
+
+        const maroon = isDark ? 'rgba(229,138,120,0.9)' : 'rgba(128,0,0,0.85)';
+        const maroonLight = isDark ? 'rgba(229,138,120,0.28)' : 'rgba(128,0,0,0.25)';
+        const gold = isDark ? 'rgba(242,185,59,0.9)' : 'rgba(212,175,55,0.85)';
+        const goldLight = isDark ? 'rgba(242,185,59,0.3)' : 'rgba(212,175,55,0.25)';
+
+        function hasPrevData(arr) { return arr.some(v => v > 0); }
+
+        function buildDatasets(current, prev, color, colorLight, year) {
+            const ds = [{
+                label: year.toString(),
+                data: current,
+                backgroundColor: color,
+                borderRadius: 5,
+                barPercentage: 0.65,
+                categoryPercentage: 0.7
+            }];
+            if (hasPrevData(prev)) {
+                ds.push({
+                    label: (year - 1).toString(),
+                    data: prev,
+                    backgroundColor: colorLight,
+                    borderRadius: 5,
+                    barPercentage: 0.65,
+                    categoryPercentage: 0.7
+                });
+            }
+            return ds;
+        }
+
+        const commonOpts = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 11, family: "'Poppins', sans-serif" }, color: tickColor } },
+                tooltip: { mode: 'index', intersect: false, backgroundColor: isDark ? '#2a2028' : '#fff', titleColor: isDark ? '#f2e9e4' : '#2b2222', bodyColor: isDark ? '#d0c0ba' : '#55443f', borderColor: 'rgba(120,100,90,0.2)', borderWidth: 1 }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11, family: "'Poppins', sans-serif" }, color: tickColor } },
+                y: { beginAtZero: true, grid: { color: gridColor }, ticks: { font: { size: 11 }, color: tickColor, stepSize: 1 } }
+            }
+        };
+
+        new Chart(document.getElementById('bookingsChart'), {
+            type: 'bar',
+            data: { labels: labels, datasets: buildDatasets(bookingsData, bookingsPrev, maroon, maroonLight, bookingSelectedYear) },
+            options: { ...commonOpts, onClick: function (evt, elements) {
+                if (elements.length > 0) {
+                    var idx = elements[0].index;
+                    window.location.href = '/Admin/Bookings?year=' + bookingSelectedYear + '&month=' + (idx + 1);
+                }
+            }}
+        });
+
+        new Chart(document.getElementById('usersChart'), {
+            type: 'bar',
+            data: { labels: labels, datasets: buildDatasets(usersData, usersPrev, gold, goldLight, usersSelectedYear) },
+            options: { ...commonOpts, onClick: function (evt, elements) {
+                if (elements.length > 0) {
+                    var idx = elements[0].index;
+                    window.location.href = '/Admin/Users?year=' + usersSelectedYear + '&month=' + (idx + 1);
+                }
+            }}
+        });
+    })();
+</script>
+}

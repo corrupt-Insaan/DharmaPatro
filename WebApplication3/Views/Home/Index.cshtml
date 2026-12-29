@@ -1,0 +1,439 @@
+﻿@model DharmaPatro.ViewModels.HomeViewModel
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    ViewData["Title"] = "Home";
+    var today = Model.Today;
+    var muhurats = Model.Muhurats;
+    var isAuth = SignInManager.IsSignedIn(User);
+    var isPandit = isAuth && User.IsInRole("Pandit");
+    var isAdmin = isAuth && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"));
+    var isInUserMode = Context.Session.GetInt32("AsUser") == 1;
+    var showPanditSection = (!isAdmin && !isPandit) || isInUserMode;
+    var nextFest = Model.FeaturedFestivals
+        .Where(f => f.FestivalDate == null || f.FestivalDate.Value.Date >= DateTime.Today)
+        .OrderBy(f => f.FestivalDate)
+        .FirstOrDefault();
+    var daysToNextFest = nextFest?.FestivalDate != null
+        ? (nextFest.FestivalDate.Value.Date - DateTime.Today).Days
+        : (int?)null;
+}
+<div class="home-premium">
+<partial name="_Hero" model="@Model" />
+
+<!-- ============ FEATURE CARDS ============ -->
+<section class="feature-section" id="features">
+    <div class="container-dp">
+        <div class="section-head">
+            <div>
+                <span class="section-kicker">What We Offer</span>
+                <h2 class="section-title">One Platform, All Traditions</h2>
+            </div>
+        </div>
+        <div class="feature-grid @(showPanditSection ? "" : "feature-grid--min")">
+            <article class="feature-card">
+                <div class="feature-icon"><i class="fa-regular fa-calendar-day" aria-hidden="true"></i></div>
+                <h3>Nepali Calendar</h3>
+                <p>BS Calendar, AD Converter, Panchang, Tithi, Muhurat, Holidays</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-torii-gate" aria-hidden="true"></i></div>
+                <h3>Religious Knowledge</h3>
+                <p>Festivals, Vrat Katha, Puja Procedures, Mantras, Cultural History</p>
+            </article>
+            @if (showPanditSection)
+            {
+            <article class="feature-card">
+                <div class="feature-icon"><i class="fa-solid fa-user-shield" aria-hidden="true"></i></div>
+                <h3>Verified Pandits</h3>
+                <p>Find experienced Pandits by location, service, rating and availability</p>
+            </article>
+            <article class="feature-card">
+                <div class="feature-icon"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></div>
+                <h3>Easy Booking</h3>
+                <p>Schedule religious ceremonies with online confirmation</p>
+            </article>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-section">
+    <div class="container-dp">
+        <div class="section-head">
+            <div>
+                <span class="section-kicker">Your Daily Companion</span>
+                <h2 class="section-title">Today, Plainly Beautiful</h2>
+            </div>
+            <p class="section-sub">Live panchang, today&rsquo;s tithi and muhurats, plus a clear three-step path to book a pandit &mdash; everything you need for your day.</p>
+        </div>
+        <div class="dashboard-grid">
+        <div class="dash-col how-it-works">
+            <h2 class="dash-title">How It Works</h2>
+            <ol class="steps-list">
+                <li class="step">
+                    <div class="step-num">01</div>
+                    <div class="step-icon"><i class="fa-solid fa-hands-praying" aria-hidden="true"></i></div>
+                    <div class="step-body">
+                        <h4>Choose Religious Service</h4>
+                        <p>Select the puja or religious service you need</p>
+                    </div>
+                </li>
+                @if (showPanditSection)
+                {
+                <li class="step">
+                    <div class="step-num">02</div>
+                    <div class="step-icon"><i class="fa-solid fa-user-check" aria-hidden="true"></i></div>
+                    <div class="step-body">
+                        <h4>Select Verified Pandit</h4>
+                        <p>Choose from verified Pandits based on your preferences</p>
+                    </div>
+                </li>
+                <li class="step">
+                    <div class="step-num">03</div>
+                    <div class="step-icon"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></div>
+                    <div class="step-body">
+                        <h4>Book and Celebrate</h4>
+                        <p>Book online and celebrate with peace of mind</p>
+                    </div>
+                </li>
+                }
+            </ol>
+            @if (showPanditSection)
+            {
+            <a asp-controller="Pandit" asp-action="Index" class="btn-dp-primary mt-3"><i class="fa-solid fa-torii-gate"></i> Find a Pandit</a>
+            }
+        </div>
+
+        <div class="dash-col today-dash">
+            <h2 class="dash-title">Today on DharmaPatro</h2>
+            <div class="today-card">
+                <div class="today-date-label">आजको तिथि</div>
+                <div class="today-nep">@(today?.BsDateText ?? "—")</div>
+                <div class="today-eng"><i class="fa-regular fa-calendar"></i> @DateTime.Today.ToString("MMMM dd, yyyy"), @(today?.DayName)</div>
+                @if (nextFest != null)
+                {
+                    <span class="today-countdown">
+                        <i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+                        Next: @nextFest.Name@(daysToNextFest != null && daysToNextFest >= 0 ? $" · in {daysToNextFest} day{(daysToNextFest == 1 ? "" : "s")}" : "")
+                    </span>
+                }
+            </div>
+
+            <div class="mini-cards">
+                <div class="mini-card">
+                    <div class="mini-label">Current Tithi</div>
+                    <div class="mini-value">@(today?.Paksha) @(today?.Tithi)</div>
+                    <div class="mini-meta">Nakshatra: @(today?.Nakshatra)</div>
+                </div>
+                <div class="mini-card">
+                    <div class="mini-label">Upcoming Festival</div>
+                    <div class="mini-value festival-value">@await Html.PartialAsync("_UpcomingFestival", Model.FeaturedFestivals)</div>
+                    <div class="mini-meta">See festival listing below</div>
+                </div>
+            </div>
+
+            <div class="panel-card">
+                <h3 class="panel-heading"><i class="fa-solid fa-star-and-crescent"></i> Panchang Details</h3>
+                <ul class="panel-list">
+                    <li><span class="plabel">Baar (Day)</span><span class="pval">@(today?.DayName)</span></li>
+                    <li><span class="plabel">Nakshatra</span><span class="pval">@(today?.Nakshatra)</span></li>
+                    <li><span class="plabel">Yoga</span><span class="pval">@(today?.Yoga)</span></li>
+                    <li><span class="plabel">Karana</span><span class="pval">@(today?.Karana)</span></li>
+                    <li><span class="plabel">Paksha</span><span class="pval">@(today?.Paksha)</span></li>
+                    <li><span class="plabel">Ritu</span><span class="pval">@(today?.Ritu)</span></li>
+                </ul>
+            </div>
+
+            <div class="panel-card">
+                <h3 class="panel-heading"><i class="fa-solid fa-clock"></i> Today's Muhurat</h3>
+                @if (muhurats.Count == 0)
+                {
+                    <ul class="panel-list">
+                        <li><span class="plabel">Abhijit Muhurat</span><span class="pval">11:59 AM – 12:53 PM</span></li>
+                        <li><span class="plabel">Vijaya Muhurat</span><span class="pval">2:41 PM – 3:35 PM</span></li>
+                        <li><span class="plabel">Amrit Kaal</span><span class="pval">7:17 AM – 8:59 AM</span></li>
+                    </ul>
+                }
+                else
+                {
+                    <ul class="panel-list">
+                        @foreach (var m in muhurats)
+                        {
+                            <li><span class="plabel">@m.Name</span><span class="pval">@m.StartTime.ToString(@"hh\:mm") – @m.EndTime.ToString(@"hh\:mm")</span></li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="dash-col reminders">
+            <h2 class="dash-title">Reminders &amp; Alerts</h2>
+            <div class="reminder-card">
+                <div class="reminder-head">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="reminder-badge">N</span>
+                </div>
+                <h4 class="reminder-title">@(Model.FeaturedFestivals.FirstOrDefault()?.Name ?? "Ekadashi Vrat")</h4>
+                <p class="reminder-desc">@(Model.FeaturedFestivals.FirstOrDefault()?.NepaliName ?? "Remember your upcoming vrat and festivals.")</p>
+                <a asp-controller="Festival" asp-action="Index" class="btn-reminder">View Details</a>
+                <a asp-controller="Festival" asp-action="Index" class="link-view-all">View All &rarr;</a>
+            </div>
+            <div class="reminder-ad">
+                <span>ॐ नमः शिवाय</span>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ FIND PANDITS ============ -->
+@if (showPanditSection)
+{
+<section class="pandit-section" id="find-pandit">
+    <div class="container-dp">
+        <div class="section-head">
+            <div>
+                <span class="section-kicker">Our Pandits</span>
+                <h2 class="section-title">Find Verified Pandits</h2>
+            </div>
+            <a asp-controller="Pandit" asp-action="Index" class="link-view-all dark"><span>Explore All &rarr;</span></a>
+        </div>
+
+        <div class="carousel-wrap">
+            <button class="carousel-arrow prev" id="panditPrev" aria-label="Previous Pandits"><i class="fa-solid fa-chevron-left"></i></button>
+            <div class="pandit-track" id="panditTrack">
+                @foreach (var p in Model.FeaturedPandits)
+                {
+                    <div class="pandit-slide">
+                        <partial name="_PanditHomeCard" model="@p" />
+                    </div>
+                }
+            </div>
+            <button class="carousel-arrow next" id="panditNext" aria-label="Next Pandits"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+    </div>
+</section>
+}
+
+<!-- ============ PUJA GUIDES ============ -->
+<section class="section-pad" id="puja-guides">
+    <div class="container-dp">
+        <div class="section-head">
+            <div>
+                <span class="section-kicker">Learn &amp; Perform</span>
+                <h2 class="section-title">Puja Guides &amp; Procedures</h2>
+            </div>
+            <a asp-controller="Puja" asp-action="Index" class="link-view-all dark"><span>Explore All &rarr;</span></a>
+        </div>
+        <div class="item-grid">
+            @foreach (var puja in Model.FeaturedPujas.Take(3))
+            {
+                <article class="item-card">
+                    <div class="item-cover" style="background: linear-gradient(145deg,#7c1d1d,#b5451d);"><i class="fa-solid fa-hands-praying"></i></div>
+                    <div class="item-body">
+                        <h3>@puja.Name</h3>
+                        <p>@puja.Description</p>
+                        <div class="item-footer">
+                            <a asp-controller="Puja" asp-action="Details" asp-route-id="@puja.Id" class="btn-dp-gold btn-sm w-100">Read Guide</a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ============ FESTIVALS & CULTURE ============ -->
+<section class="festival-section" id="festivals">
+    <div class="container-dp">
+        <div class="section-head">
+            <div>
+                <span class="section-kicker">Festivals &amp; Culture</span>
+                <h2 class="section-title">Our Festivals &amp; Culture</h2>
+            </div>
+            <a asp-controller="Festival" asp-action="Index" class="link-view-all dark"><span>Explore All &rarr;</span></a>
+        </div>
+
+        <div class="festival-grid">
+            @{
+                var festivals = Model.FeaturedFestivals.Take(6).ToList();
+                var first = festivals.FirstOrDefault();
+            }
+            @if (first != null)
+            {
+                <a asp-controller="Festival" asp-action="Details" asp-route-id="@first.Id" class="festival-card large" style="background:#8f2d1d;"><div class="festival-img dashain"></div><div class="festival-overlay"></div><div class="festival-label">@first.Name<small>@first.NepaliName · @first.FestivalDate?.ToString("MMM d")</small></div></a>
+            }
+            @foreach (var f in festivals.Skip(1).Take(5))
+            {
+                <a asp-controller="Festival" asp-action="Details" asp-route-id="@f.Id" class="festival-card" style="background:#3c2a94;">
+                    <div class="festival-img" style="background: linear-gradient(145deg,#7c1d1d,#b5451d);"></div>
+                    <div class="festival-overlay"></div>
+                    <div class="festival-label">@f.Name<small>@f.FestivalDate?.ToString("MMM d")</small></div>
+                </a>
+            }
+            @for (int i = festivals.Count; i < 6; i++)
+            {
+                <a asp-controller="Festival" asp-action="Index" class="festival-card" style="background:#4d6e1e;">
+                    <div class="festival-img" style="background: linear-gradient(145deg,#4d6e1e,#7a9b2f);"></div>
+                    <div class="festival-overlay"></div>
+                    <div class="festival-label">More Festivals</div>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ============ MANTRA LIBRARY ============ -->
+<section class="section-pad">
+    <div class="container-dp">
+        <div class="section-head">
+            <div>
+                <span class="section-kicker">Sacred Texts</span>
+                <h2 class="section-title">Sacred Mantra Library</h2>
+            </div>
+            <a asp-controller="Mantra" asp-action="Index" class="link-view-all dark"><span>Explore All &rarr;</span></a>
+        </div>
+        <div class="item-grid">
+            @foreach (var m in Model.FeaturedMantras.Take(3))
+            {
+                <article class="item-card">
+                    <div class="item-cover" style="background: linear-gradient(145deg,#1a237e,#3949ab);"><span>ॐ</span></div>
+                    <div class="item-body">
+                        <h3>@m.Title</h3>
+                        <p>@m.NepaliMeaning</p>
+                        <div class="item-footer">
+                            <a asp-controller="Mantra" asp-action="Details" asp-route-id="@m.Id" class="btn-dp-primary btn-sm w-100">Chant Mantra</a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ============ TESTIMONIALS ============ -->
+@if (Model.Testimonials.Any())
+{
+<section class="testimonial-section">
+    <div class="container-dp">
+        <div class="section-head center">
+            <span class="section-kicker">Testimonials</span>
+            <h2 class="section-title">What Our Users Say</h2>
+        </div>
+        <div class="testimonial-grid">
+            @foreach (var t in Model.Testimonials)
+            {
+                <article class="testimonial-card">
+                    <div class="t-user">
+                        <div class="t-avatar">@t.Initials</div>
+                        <div>
+                            <div class="t-name">@t.Name</div>
+                            @if (!string.IsNullOrEmpty(t.Location))
+                            {
+                                <div class="t-loc">@t.Location</div>
+                            }
+                        </div>
+                    </div>
+                    <div class="t-stars">
+                        @for (var i = 0; i < t.Rating; i++)
+                        {
+                            <span>&#9733;</span>
+                        }
+                    </div>
+                    <p class="t-text">"@t.Comment"</p>
+                </article>
+            }
+        </div>
+    </div>
+</section>
+}
+
+<!-- ============ PLATFORM REVIEWS ============ -->
+<section class="section-pad" id="platform-review">
+    <div class="container-dp">
+        <div class="section-head center">
+            <span class="section-kicker">Community</span>
+            <h2 class="section-title">Review the Platform</h2>
+            <p class="text-muted">Share your experience using DharmaPatro.</p>
+        </div>
+
+        @if (isAuth && !isAdmin)
+        {
+            <div class="content-card platform-form mb-4">
+                <h4 class="card-title-dp" style="border-bottom:none;">Write a Review</h4>
+                @if (TempData["PlatformReviewSaved"] != null)
+                {
+                    <div class="alert alert-success py-2" role="alert">Thank you! Your platform review has been submitted and is pending approval.</div>
+                }
+                @if (TempData["PlatformReviewError"] != null)
+                {
+                    <div class="alert alert-danger py-2" role="alert">@TempData["PlatformReviewError"]</div>
+                }
+                <form asp-controller="Review" asp-action="SubmitPlatform" method="post" asp-antiforgery="true">
+                    <div class="mb-3">
+                        <label class="form-label">Your Rating</label>
+                        <div class="d-flex gap-2">
+                            @for (int s = 1; s <= 5; s++)
+                            {
+                                <label class="mb-0">
+                                    <input type="radio" name="Rating" value="@s" @(s == 5 ? "checked" : "") class="d-none" />
+                                    <span class="star-pick" style="font-size:1.6rem;color:var(--gold-500);cursor:pointer;">&#9733;</span>
+                                </label>
+                            }
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Your Comment</label>
+                        <textarea name="Comment" class="form-control" rows="3" maxlength="1000" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-dp-primary"><i class="fa-solid fa-star"></i> Submit Review</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <p class="text-center text-muted">
+                <a asp-controller="Account" asp-action="Login">Login</a> to review the platform.
+            </p>
+        }
+
+        @if (Model.PlatformReviews.Any())
+        {
+            <div class="testimonial-grid mt-4">
+                @foreach (var t in Model.PlatformReviews)
+                {
+                    <article class="testimonial-card">
+                        <div class="t-user">
+                            <div class="t-avatar">@t.Initials</div>
+                            <div>
+                                <div class="t-name">@t.Name</div>
+                                @if (!string.IsNullOrEmpty(t.Location))
+                                {
+                                    <div class="t-loc">@t.Location</div>
+                                }
+                            </div>
+                        </div>
+                        <div class="t-stars">
+                            @for (var i = 0; i < t.Rating; i++)
+                            {
+                                <span>&#9733;</span>
+                            }
+                        </div>
+                        <p class="t-text">"@t.Comment"</p>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="text-center text-muted mt-4">No platform reviews yet.</p>
+        }
+    </div>
+</section>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+}

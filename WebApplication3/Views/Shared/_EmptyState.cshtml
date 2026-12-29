@@ -1,0 +1,23 @@
+@model dynamic
+@{
+    var esDeva = (string?)Model.Deva ?? "ॐ";
+    var esTitle = (string)Model.Title;
+    var esMessage = (string?)Model.Message;
+    var ctaText = (string?)Model.CtaText;
+    var ctaHref = (string?)Model.CtaHref;
+    var ctaIcon = (string?)Model.CtaIcon ?? "fa-solid fa-arrow-right";
+}
+<div class="empty-state">
+    <div class="es-icon" aria-hidden="true">@esDeva</div>
+    <h3>@esTitle</h3>
+    @if (!string.IsNullOrEmpty(esMessage))
+    {
+        <p>@esMessage</p>
+    }
+    @if (!string.IsNullOrEmpty(ctaText))
+    {
+        <div class="es-actions">
+            <a href="@ctaHref" class="btn-dp-primary btn-sm"><i class="@ctaIcon"></i> @ctaText</a>
+        </div>
+    }
+</div>

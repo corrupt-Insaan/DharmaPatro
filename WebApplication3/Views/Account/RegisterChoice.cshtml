@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Register";
+}
+<div class="container-dp section-pad auth-page">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="auth-wrap">
+                <div class="auth-brand"><i class="fa-solid fa-hands-praying"></i></div>
+                <h1 class="auth-title">Join DharmaPatro</h1>
+                <p class="auth-sub">Choose how you want to participate in our spiritual community.</p>
+
+                <div class="row g-4 w-100">
+                    <div class="col-md-6">
+                        <a asp-action="Register" asp-route-role="User" class="text-decoration-none d-block h-100">
+                            <div class="role-card text-center">
+                                <div class="role-chip"><i class="fa-solid fa-user"></i></div>
+                                <h4 style="color:var(--maroon-800);font-family:var(--font-heading);">Register as User</h4>
+                                <p class="text-muted mt-3">Browse pandits, book pujas, and receive personalized spiritual guidance for your family.</p>
+                                <div class="mt-4">
+                                    <span class="btn-dp-primary"><i class="fa-solid fa-arrow-right"></i> I'm a Devotee</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="col-md-6">
+                        <a asp-action="Register" asp-route-role="Pandit" class="text-decoration-none d-block h-100">
+                            <div class="role-card role-card--gold text-center">
+                                <div class="role-chip"><i class="fa-solid fa-om"></i></div>
+                                <h4 style="color:var(--maroon-800);font-family:var(--font-heading);">Register as Pandit</h4>
+                                <p class="text-muted mt-3">Offer your spiritual services, connect with devotees, and manage your bookings.</p>
+                                <div class="mt-4">
+                                    <span class="btn-dp-gold"><i class="fa-solid fa-arrow-right"></i> I'm a Pandit</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="auth-divider w-100">Already registered?</div>
+                <a asp-action="Login" class="btn-dp-outline w-100"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+            </div>
+        </div>
+    </div>
+</div>

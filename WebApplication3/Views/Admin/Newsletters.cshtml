@@ -1,0 +1,48 @@
+@model List<DharmaPatro.Models.Newsletter>
+@{
+    ViewData["Title"] = "Newsletter Subscribers";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Newsletters";
+}
+<h2 class="card-title-dp"><i class="fa-regular fa-newspaper"></i> Newsletter Subscribers</h2>
+<div class="content-card">
+    @if (Model.Count == 0)
+    {
+        <div class="dp-empty">
+            <div class="dp-empty-ic"><i class="fa-regular fa-newspaper"></i></div>
+            <h3>No Subscribers Yet</h3>
+            <p>No newsletter subscribers yet.</p>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">@Model.Count active subscriber(s).</p>
+        <div class="table-responsive">
+        <table class="dp-table2">
+            <thead><tr><th>Email</th><th>Subscribed</th><th>Active</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var n in Model)
+                {
+                    <tr>
+                        <td>@n.Email</td>
+                        <td>@n.SubscribedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                        <td><span class="dp-badge @(n.IsActive ? "dp-badge-g" : "dp-badge-n")">@(n.IsActive ? "Active" : "Inactive")</span></td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <form asp-action="NewsletterToggle" method="post" asp-antiforgery="true">
+                                    <input type="hidden" name="id" value="@n.Id" />
+                                    <button class="dp-btn dp-btn-ghost dp-btn-sm">@(n.IsActive ? "Deactivate" : "Activate")</button>
+                                </form>
+                                <form asp-action="NewsletterDelete" method="post" asp-antiforgery="true" onsubmit="return confirm('Remove this subscriber?');">
+                                    <input type="hidden" name="id" value="@n.Id" />
+                                    <button class="dp-btn dp-btn-danger dp-btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    }
+</div>

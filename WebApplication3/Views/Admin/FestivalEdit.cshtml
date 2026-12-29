@@ -1,0 +1,79 @@
+@model DharmaPatro.Models.Festival
+@{
+    ViewData["Title"] = "Edit Festival";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Festivals";
+    var categories = (List<DharmaPatro.Models.FestivalCategory>?)ViewBag.Categories ?? new();
+}
+<h2 class="card-title-dp"><i class="fa-solid fa-pen"></i> Edit Festival</h2>
+<div class="content-card">
+    <form asp-action="FestivalEdit" method="post" asp-antiforgery="true" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="Name">Name <span class="req">*</span></label>
+                    <input asp-for="Name" class="dp-input" />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="NepaliName">Nepali Name</label>
+                    <input asp-for="NepaliName" class="dp-input" />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="CategoryId">Category <span class="req">*</span></label>
+                    <select asp-for="CategoryId" class="dp-select" asp-items="@(new SelectList(categories, "Id", "Name"))">
+                        <option value="">-- Select --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="DateText">Date (BS text)</label>
+                    <input asp-for="DateText" class="dp-input" />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="FestivalDate">Gregorian Date</label>
+                    <input asp-for="FestivalDate" type="date" class="dp-input" />
+                </div>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch">
+                    <input asp-for="IsFeatured" class="form-check-input" />
+                    <label class="form-check-label" asp-for="IsFeatured">Featured</label>
+                </div>
+            </div>
+            <div class="col-12"><div class="dp-field"><label asp-for="Description">Description</label><textarea asp-for="Description" class="dp-textarea" rows="2"></textarea></div></div>
+            <div class="col-12"><div class="dp-field"><label asp-for="History">History</label><textarea asp-for="History" class="dp-textarea" rows="2"></textarea></div></div>
+            <div class="col-12"><div class="dp-field"><label asp-for="Significance">Significance</label><textarea asp-for="Significance" class="dp-textarea" rows="2"></textarea></div></div>
+            <div class="col-12"><div class="dp-field"><label asp-for="Rituals">Rituals</label><textarea asp-for="Rituals" class="dp-textarea" rows="2"></textarea></div></div>
+            <div class="col-12"><div class="dp-field"><label asp-for="PujaProcedure">Puja Procedure</label><textarea asp-for="PujaProcedure" class="dp-textarea" rows="2"></textarea></div></div>
+            <div class="col-12"><div class="dp-field"><label asp-for="RelatedMantras">Related Mantras</label><textarea asp-for="RelatedMantras" class="dp-textarea" rows="2"></textarea></div></div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label class="form-label">Festival Photo</label>
+                    <div class="d-flex align-items-center gap-3">
+                        @if (!string.IsNullOrEmpty(Model.Image))
+                        {
+                            <img src="@Model.Image" alt="@Model.Name" style="width:90px;height:90px;border-radius:10px;object-fit:cover;" onerror="this.style.display='none';" />
+                        }
+                        <div>
+                            <input type="file" name="photo" accept=".jpg,.jpeg,.png,.gif,.webp" class="dp-input" />
+                            <div class="dp-hint">Upload JPG, PNG, GIF or WebP. Choosing a new photo replaces the current one.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <a asp-action="Festivals" class="dp-btn dp-btn-ghost">Cancel</a>
+            <button type="submit" class="dp-btn dp-btn-primary"><i class="fa-solid fa-save"></i> Save Changes</button>
+        </div>
+    </form>
+</div>

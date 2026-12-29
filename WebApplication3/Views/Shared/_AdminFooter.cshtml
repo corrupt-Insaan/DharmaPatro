@@ -1,0 +1,19 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    var isAuth = SignInManager.IsSignedIn(User);
+    var isSuperAdmin = isAuth && User.IsInRole("SuperAdmin");
+}
+<footer class="admin-footer">
+    <div class="admin-footer-inner">
+        <p class="admin-footer-brand">
+            <span class="brand-icon"><i class="fa-solid fa-torii-gate" aria-hidden="true"></i></span>
+            <span class="brand-text"><span class="brand-dharma">Dharma</span><span class="brand-patro">Patro</span></span>
+        </p>
+        <p class="admin-footer-copy">&copy; @DateTime.Now.Year DharmaPatro. All Rights Reserved.</p>
+        <ul class="admin-footer-links">
+            <li><a asp-controller="Home" asp-action="Privacy">Privacy</a></li>
+            <li><a asp-controller="Home" asp-action="Terms">Terms</a></li>
+        </ul>
+    </div>
+</footer>

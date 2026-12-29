@@ -1,0 +1,79 @@
+@{
+    ViewData["Title"] = "Manage Permissions";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Admins";
+    var userName = ViewBag.UserName as string;
+    var userId = ViewBag.UserId as string;
+    var allPermissions = ViewBag.AllPermissions as string[];
+    var currentPermissions = ViewBag.CurrentPermissions as List<string> ?? new List<string>();
+}
+
+<h2 class="card-title-dp"><i class="fa-solid fa-shield-halved"></i> Manage Permissions</h2>
+<p class="text-muted">Set which sections <strong>@userName</strong> can access in the admin panel.</p>
+
+@if (TempData["RoleSuccess"] != null)
+{
+    <div class="alert alert-success py-2" role="alert">@TempData["RoleSuccess"]</div>
+}
+
+<div class="content-card" style="max-width:600px;">
+    <form asp-action="SavePermissions" method="post" asp-antiforgery="true">
+        <input type="hidden" name="userId" value="@userId" />
+
+        <div class="dp-field mb-3">
+            <label class="form-label" style="font-weight:600;">Sections Access</label>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <button type="button" class="dp-btn dp-btn-ghost dp-btn-sm" onclick="toggleAll()">Toggle All</button>
+            </div>
+            <div class="row g-2">
+                @foreach (var perm in allPermissions!)
+                {
+                    var isChecked = currentPermissions.Contains(perm, StringComparer.OrdinalIgnoreCase);
+                    var icon = perm switch
+                    {
+                        "Users" => "fa-solid fa-users",
+                        "Pandits" => "fa-solid fa-user-tie",
+                        "Bookings" => "fa-solid fa-calendar-check",
+                        "Festivals" => "fa-solid fa-star",
+                        "PujaGuides" => "fa-solid fa-hands-praying",
+                        "Mantras" => "fa-solid fa-om",
+                        "Reviews" => "fa-solid fa-star-half-stroke",
+                        "Notifications" => "fa-solid fa-bell",
+                        "ContactMessages" => "fa-solid fa-envelope",
+                        "Newsletters" => "fa-solid fa-newspaper",
+                        _ => "fa-solid fa-folder"
+                    };
+                    <div class="col-md-6">
+                        <label class="d-flex align-items-center gap-2 p-2" style="border:1px solid var(--cream-300);border-radius:8px;cursor:pointer;background:@(isChecked ? "#f0fdf4" : "var(--white)");">
+                            <input type="checkbox" name="permissions" value="@perm" class="form-check-input perm-cb" @(isChecked ? "checked" : "") style="accent-color:#16a34a;" />
+                            <span style="font-size:0.85rem;"><i class="@icon me-1" style="color:var(--ink-500);"></i>@perm</span>
+                        </label>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="dp-btn dp-btn-primary"><i class="fa-solid fa-save me-1"></i> Save Permissions</button>
+            <a href="/Admin/Admins" class="dp-btn dp-btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    function toggleAll() {
+        var cbs = document.querySelectorAll('.perm-cb');
+        var allChecked = Array.from(cbs).every(cb => cb.checked);
+        cbs.forEach(cb => {
+            cb.checked = !allChecked;
+            cb.closest('label').style.background = cb.checked ? '#f0fdf4' : 'var(--white)';
+        });
+    }
+    document.querySelectorAll('.perm-cb').forEach(cb => {
+        cb.addEventListener('change', function() {
+            this.closest('label').style.background = this.checked ? '#f0fdf4' : 'var(--white)';
+        });
+    });
+</script>
+}

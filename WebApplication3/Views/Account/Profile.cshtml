@@ -1,0 +1,94 @@
+@model DharmaPatro.Models.ApplicationUser
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Profile";
+    var isAuth = SignInManager.IsSignedIn(User);
+    var isAdmin = isAuth && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"));
+    var isPandit = isAuth && User.IsInRole("Pandit");
+    var isInUserMode = Context.Session.GetInt32("AsUser") == 1;
+    var showUserFeatures = (!isAdmin && !isPandit) || isInUserMode;
+    var initials = string.Concat((Model.FullName ?? "U").Split(' ').Select(x => x.FirstOrDefault()).Take(2));
+    var roleBadge = User.IsInRole("SuperAdmin") ? "Super Administrator" : isAdmin ? "Administrator" : isPandit ? "Pandit" : "User";
+}
+
+<div class="dp-page-title">My Profile</div>
+<div class="dp-page-sub">Manage your personal information and account settings.</div>
+
+@if (TempData["ProfileSaved"] != null)
+{
+    <div style="display:flex;align-items:center;gap:10px;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:0.88rem;font-weight:500;">
+        <i class="fa-solid fa-circle-check"></i> Your profile has been updated.
+    </div>
+}
+@if (TempData["PasswordChanged"] != null)
+{
+    <div style="display:flex;align-items:center;gap:10px;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:0.88rem;font-weight:500;">
+        <i class="fa-solid fa-circle-check"></i> Your password has been changed.
+    </div>
+}
+
+<div class="dp-card mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+        {
+            <img src="@Model.ProfilePicture" alt="Profile Picture" class="dp-avatar" style="width:72px;height:72px;font-size:1.4rem;" />
+        }
+        else
+        {
+            <span class="dp-avatar" style="width:72px;height:72px;font-size:1.4rem;">@initials</span>
+        }
+        <div style="min-width:0;">
+            <h3 style="margin:0;font-family:var(--font-display);font-weight:800;color:var(--text-1);font-size:1.2rem;">@Model.FullName</h3>
+            <div style="margin-top:4px;font-size:0.84rem;color:var(--text-3);">@Model.Email</div>
+            <span class="dp-badge dp-badge-g mt-2"><i class="fa-solid fa-circle-check"></i> @roleBadge</span>
+        </div>
+    </div>
+</div>
+
+<div class="dp-grid-2">
+    <div class="dp-card">
+        <h4 class="dp-card-title"><i class="fa-solid fa-address-card"></i>Profile Information</h4>
+        <div style="display:flex;flex-direction:column;margin-top:8px;">
+            <div class="d-flex justify-content-between" style="padding:9px 0;border-bottom:1px solid var(--border-c);"><span style="color:var(--text-3);font-size:0.84rem;">Email</span><span style="color:var(--text-1);font-weight:600;font-size:0.88rem;">@Model.Email</span></div>
+            <div class="d-flex justify-content-between" style="padding:9px 0;border-bottom:1px solid var(--border-c);"><span style="color:var(--text-3);font-size:0.84rem;">Phone</span><span style="color:var(--text-1);font-weight:600;font-size:0.88rem;">@(Model.PhoneNumber ?? "—")</span></div>
+            <div class="d-flex justify-content-between" style="padding:9px 0;border-bottom:1px solid var(--border-c);"><span style="color:var(--text-3);font-size:0.84rem;">Address</span><span style="color:var(--text-1);font-weight:600;font-size:0.88rem;">@(Model.Address ?? "—")</span></div>
+            <div class="d-flex justify-content-between" style="padding:9px 0;"><span style="color:var(--text-3);font-size:0.84rem;">Member Since</span><span style="color:var(--text-1);font-weight:600;font-size:0.88rem;">@Model.CreatedAt.ToString("MMMM dd, yyyy")</span></div>
+        </div>
+        <div class="d-flex gap-2 mt-4 flex-wrap">
+            <a asp-action="EditProfile" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-user-pen"></i> Edit Profile</a>
+            <a asp-action="ChangePassword" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-key"></i> Change Password</a>
+        </div>
+    </div>
+    <div class="dp-card">
+        <h4 class="dp-card-title"><i class="fa-solid fa-bolt"></i>Account</h4>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+            @if (showUserFeatures)
+            {
+                <a asp-action="MyBookings" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border-c);border-radius:12px;text-decoration:none;color:var(--text-1);">
+                    <span class="dp-stat-ic tint-gold" style="width:38px;height:38px;font-size:1rem;border-radius:10px;"><i class="fa-regular fa-calendar-check"></i></span>
+                    <span style="flex:1;font-weight:600;font-size:0.9rem;">My Bookings</span>
+                    <i class="fa-solid fa-chevron-right" style="color:var(--text-3);font-size:0.8rem;"></i>
+                </a>
+                <a asp-action="Notifications" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border-c);border-radius:12px;text-decoration:none;color:var(--text-1);">
+                    <span class="dp-stat-ic tint-blue" style="width:38px;height:38px;font-size:1rem;border-radius:10px;"><i class="fa-regular fa-bell"></i></span>
+                    <span style="flex:1;font-weight:600;font-size:0.9rem;">Notifications</span>
+                    <i class="fa-solid fa-chevron-right" style="color:var(--text-3);font-size:0.8rem;"></i>
+                </a>
+            }
+            <a asp-controller="Message" asp-action="Index" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border-c);border-radius:12px;text-decoration:none;color:var(--text-1);">
+                <span class="dp-stat-ic tint-green" style="width:38px;height:38px;font-size:1rem;border-radius:10px;"><i class="fa-regular fa-comments"></i></span>
+                <span style="flex:1;font-weight:600;font-size:0.9rem;">Messages</span>
+                <i class="fa-solid fa-chevron-right" style="color:var(--text-3);font-size:0.8rem;"></i>
+            </a>
+        </div>
+        @if (isAdmin)
+        {
+            <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-c);">
+                <a asp-controller="Admin" asp-action="Profile" class="dp-btn dp-btn-ghost dp-btn-sm w-100"><i class="fa-solid fa-user-shield"></i> @(User.IsInRole("SuperAdmin") ? "Go to Super Admin Profile" : "Go to Admin Profile")</a>
+            </div>
+        }
+    </div>
+</div>

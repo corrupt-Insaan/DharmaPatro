@@ -1,0 +1,110 @@
+@model DharmaPatro.Models.Festival
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["HeroIcon"] = "fa-solid fa-kaaba";
+    ViewData["HeroCrumb"] = "Festivals";
+    ViewData["HeroCrumbHref"] = "/Festival";
+    var isAuth = SignInManager.IsSignedIn(User);
+    var isPandit = isAuth && User.IsInRole("Pandit");
+    var isAdmin = isAuth && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"));
+    var isInUserMode = Context.Session.GetInt32("AsUser") == 1;
+    var showPanditSection = !isAuth || ((!isAdmin && !isPandit) || isInUserMode);
+}
+@await Html.PartialAsync("_PageHero", new { Title = Model.Name, Subtitle = Model.NepaliName })
+
+<div class="container-dp section-pad">
+    <div class="content-card">
+        @if (!string.IsNullOrEmpty(Model.Image))
+        {
+            <img src="@Model.Image" alt="@Model.Name" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin-bottom:1rem;" onerror="this.style.display='none';" />
+        }
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+            <span class="dp-badge verified"><i class="fa-solid fa-calendar-day"></i> @Model.DateText</span>
+            <span class="dp-badge status-confirmed">@Model.Category?.Name</span>
+            <a class="btn-dp-outline btn-sm ms-auto" asp-action="Index"><i class="fa-solid fa-arrow-left"></i> All Festivals</a>
+        </div>
+        <p class="mb-0" style="font-size:1.05rem;">@Model.Description</p>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Festival At a Glance</h3>
+        <div class="info-list">
+            <div class="info-row"><span class="info-label">Occasion</span><span class="info-value">@Model.Name</span></div>
+            @if (!string.IsNullOrEmpty(Model.NepaliName))
+            {
+                <div class="info-row"><span class="info-label">Nepali Name</span><span class="info-value">@Model.NepaliName</span></div>
+            }
+            @if (!string.IsNullOrEmpty(Model.DateText))
+            {
+                <div class="info-row"><span class="info-label">When</span><span class="info-value"><i class="fa-regular fa-calendar me-1"></i>@Model.DateText</span></div>
+            }
+            @if (Model.Category != null)
+            {
+                <div class="info-row"><span class="info-label">Category</span><span class="info-value">@Model.Category.Name</span></div>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.History))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-scroll"></i> History</h4>
+                <p>@Model.History</p>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Significance))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-star"></i> Religious Significance</h4>
+                <p>@Model.Significance</p>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Rituals))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-hands-praying"></i> Rituals</h4>
+                <p>@Model.Rituals</p>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.PujaProcedure))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-leaf"></i> Puja Procedure</h4>
+                <p>@Model.PujaProcedure</p>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.RelatedMantras))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-om"></i> Related Mantras</h4>
+                <p>@Model.RelatedMantras</p>
+            </div>
+        </div>
+    }
+
+    @if (showPanditSection)
+    {
+    <div class="content-card text-center">
+        <div class="feature-icon" style="width:58px;height:58px;margin:0 auto 16px;"><i class="fa-solid fa-torii-gate"></i></div>
+        <h3 class="card-title-dp text-center" style="border-bottom:none;">Plan This Celebration</h3>
+        <p class="text-muted">Find a verified pandit to guide your celebration.</p>
+        <a asp-controller="Pandit" asp-action="Index" class="btn-dp-primary"><i class="fa-solid fa-torii-gate"></i> Find a Pandit</a>
+    </div>
+    }
+</div>

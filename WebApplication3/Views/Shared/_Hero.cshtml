@@ -1,0 +1,61 @@
+@model DharmaPatro.ViewModels.HomeViewModel
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    var today = Model.Today;
+    var isAuth = SignInManager.IsSignedIn(User);
+    var isPandit = isAuth && User.IsInRole("Pandit");
+    var isAdmin = isAuth && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"));
+    var isInUserMode = Context.Session.GetInt32("AsUser") == 1;
+    var showPanditSection = (!isAdmin && !isPandit) || isInUserMode;
+}
+<header class="hero-header" id="home">
+    <div class="hero">
+        <div class="hero-bg"><div class="hero-overlay"></div></div>
+        <div class="hero-art" aria-hidden="true"></div>
+        <div class="hero-content container-dp hero-split">
+            <div class="hero-copy">
+                <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span> Nepali Panchang &middot; सनातन संस्कृति</p>
+                <h1 class="hero-title">Dharma<span class="hero-title-accent">Patro</span></h1>
+                <p class="hero-subtitle">Your Digital Gateway to Nepali Culture,<br />Calendar &amp; Spiritual Services</p>
+                <p class="hero-desc">Explore Nepali calendar, discover festivals, learn rituals, @(showPanditSection ? "and connect with trusted Pandits online." : "and deepen your spiritual practice.")</p>
+                <div class="hero-ctas">
+                    <a asp-controller="Calendar" asp-action="Index" class="cta-btn cta-primary">
+                        <i class="fa-regular fa-calendar" aria-hidden="true"></i> Explore Calendar
+                    </a>
+                    @if (showPanditSection)
+                    {
+                    <a asp-controller="Pandit" asp-action="Index" class="cta-btn cta-secondary">
+                        <i class="fa-solid fa-torii-gate" aria-hidden="true"></i> Book a Pandit
+                    </a>
+                    }
+                </div>
+                <div class="hero-chip-row">
+                    <a asp-controller="Calendar" asp-action="Index" class="hero-chip"><i class="fa-solid fa-moon"></i> Panchang &amp; Tithi</a>
+                    <a asp-controller="Calendar" asp-action="Muhurat" class="hero-chip"><i class="fa-regular fa-clock"></i> Muhurat</a>
+                    <a asp-controller="Festival" asp-action="Index" class="hero-chip"><i class="fa-solid fa-kaaba"></i> Festivals</a>
+                    @if (showPanditSection)
+                    {
+                    <a asp-controller="Pandit" asp-action="Index" class="hero-chip"><i class="fa-solid fa-user-tie"></i> Verified Pandits</a>
+                    }
+                </div>
+            </div>
+
+            @if (today != null)
+            {
+            <aside class="hero-glass" aria-label="Today's panchang preview">
+                <div class="glass-head"><span class="glass-live" aria-hidden="true"></span> आजको तिथि &middot; Today</div>
+                <div class="glass-nep">@today.BsDateText</div>
+                <div class="glass-eng"><i class="fa-regular fa-calendar" aria-hidden="true"></i> @DateTime.Today.ToString("MMMM dd, yyyy"), @today.DayName</div>
+                <ul class="glass-list">
+                    <li>Tithi <span>@today.Paksha @today.Tithi</span></li>
+                    <li>Nakshatra <span>@today.Nakshatra</span></li>
+                    <li>Yoga <span>@today.Yoga</span></li>
+                </ul>
+                <a asp-controller="Calendar" asp-action="Index" class="glass-link">View Full Calendar <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            </aside>
+            }
+        </div>
+    </div>
+</header>

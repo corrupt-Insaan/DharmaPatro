@@ -1,0 +1,91 @@
+@model DharmaPatro.Models.PujaGuide
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["HeroIcon"] = "fa-solid fa-hands-praying";
+    ViewData["HeroCrumb"] = "Puja Guides";
+    ViewData["HeroCrumbHref"] = "/Puja";
+    var isAuth = SignInManager.IsSignedIn(User);
+    var isPandit = isAuth && User.IsInRole("Pandit");
+    var isAdmin = isAuth && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"));
+    var isInUserMode = Context.Session.GetInt32("AsUser") == 1;
+    var showPanditSection = !isAuth || ((!isAdmin && !isPandit) || isInUserMode);
+}
+@await Html.PartialAsync("_PageHero", new { Title = Model.Name, Subtitle = Model.RelatedFestival })
+
+<div class="container-dp section-pad">
+    <div class="content-card">
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+            <span class="dp-badge status-confirmed"><i class="fa-regular fa-clock"></i> @Model.Duration</span>
+            @if (!string.IsNullOrEmpty(Model.RelatedFestival))
+            {
+                <span class="dp-badge verified"><i class="fa-solid fa-star"></i> @Model.RelatedFestival</span>
+            }
+            <a class="btn-dp-outline btn-sm ms-auto" asp-action="Index"><i class="fa-solid fa-arrow-left"></i> All Guides</a>
+        </div>
+        <p class="mb-0" style="font-size:1.05rem;">@Model.Description</p>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Guide at a Glance</h3>
+        <div class="info-list">
+            <div class="info-row"><span class="info-label">Duration</span><span class="info-value"><i class="fa-regular fa-clock me-1"></i>@Model.Duration</span></div>
+            @if (!string.IsNullOrEmpty(Model.RelatedFestival))
+            {
+                <div class="info-row"><span class="info-label">Related Festival</span><span class="info-value">@Model.RelatedFestival</span></div>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Samagri))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-leaf"></i> Required Samagri</h4>
+                <p>@Model.Samagri</p>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Procedure))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-hands-praying"></i> Procedure</h4>
+                <p style="white-space:pre-line;">@Model.Procedure</p>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Mantras))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-solid fa-om"></i> Mantras</h4>
+                <div class="sanskrit-text">@Model.Mantras</div>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.Muhurat))
+    {
+        <div class="content-card">
+            <div class="detail-block">
+                <h4><i class="fa-regular fa-clock"></i> Muhurat</h4>
+                <p>@Model.Muhurat</p>
+            </div>
+        </div>
+    }
+
+    @if (showPanditSection)
+    {
+    <div class="content-card text-center">
+        <div class="feature-icon" style="width:58px;height:58px;margin:0 auto 16px;"><i class="fa-solid fa-user-tie"></i></div>
+        <h3 class="card-title-dp text-center" style="border-bottom:none;">Need a Pandit?</h3>
+        <p class="text-muted">Book a verified pandit to perform this puja.</p>
+        <a asp-controller="Pandit" asp-action="Index" class="btn-dp-primary"><i class="fa-solid fa-torii-gate"></i> Find a Pandit</a>
+    </div>
+    }
+</div>

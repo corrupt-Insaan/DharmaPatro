@@ -1,0 +1,87 @@
+<Slide style={{ width: 1280, height: 720, backgroundColor: '#FFFFFF', position: 'relative', padding: 0, fontFamily: 'Calibri' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, backgroundColor: '#E00000' }} />
+    <Image src="assets/watermark_bust.png" style={{ position: 'absolute', top: 150, left: 415, width: 450, opacity: 0.28 }} />
+
+    <Box style={{ position: 'absolute', top: 56, left: 0, width: 1280, height: 588, padding: '30px 64px 0 64px', display: 'flex', flexDirection: 'column' }}>
+        <Box style={{ height: 56, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 6, height: 36, backgroundColor: '#E00000' }} />
+                <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#E00000' }}>Presentation outline</Text>
+            </Box>
+            <Text style={{ fontSize: 13, color: '#5F5F5F' }}>02 / 14</Text>
+        </Box>
+
+        <Box style={{ height: 482, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' }}>Eight things this presentation covers</Text>
+
+            <Box style={{ display: 'flex', flexDirection: 'row', gap: 28, marginTop: 26 }}>
+                <Box style={{ width: 562, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <Box style={{ height: 84, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 18, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '0 22px' }}>
+                        <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#E00000', width: 54 }}>01</Text>
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Introduction</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 3 }}>Student, programme and placement details</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ height: 84, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 18, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '0 22px' }}>
+                        <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#E00000', width: 54 }}>02</Text>
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Organization overview</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 3 }}>Texas Imaginology and its services</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ height: 84, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 18, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '0 22px' }}>
+                        <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#E00000', width: 54 }}>03</Text>
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Objectives</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 3 }}>What the internship set out to achieve</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ height: 84, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 18, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '0 22px' }}>
+                        <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#E00000', width: 54 }}>04</Text>
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Work performed</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 3 }}>Weekly rhythm and responsibilities</Text>
+                        </Box>
+                    </Box>
+                </Box>
+
+                <Box style={{ width: 562, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <Box style={{ height: 84, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 18, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '0 22px' }}>
+                        <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#E00000', width: 54 }}>05</Text>
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Technologies</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 3 }}>The stack used to build the platform</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ height: 84, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 18, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '0 22px' }}>
+                        <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#E00000', width: 54 }}>06</Text>
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Challenges</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 3 }}>Defects found and how they were fixed</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ height: 84, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 18, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '0 22px' }}>
+                        <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#E00000', width: 54 }}>07</Text>
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Results</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 3 }}>What was delivered and recommended</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ height: 84, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 18, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '0 22px' }}>
+                        <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#E00000', width: 54 }}>08</Text>
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Conclusion</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 3 }}>Skills gained and closing remarks</Text>
+                        </Box>
+                    </Box>
+                </Box>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 644, left: 0, width: 1280, height: 76, borderTop: '2px solid #E00000', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '0 64px' }}>
+        <Image src="assets/lincoln_logo.png" style={{ height: 46, width: 176 }} />
+        <Image src="assets/texas_logo.png" style={{ height: 46, width: 132 }} />
+    </Box>
+</Slide>

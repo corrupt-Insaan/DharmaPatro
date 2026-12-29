@@ -1,0 +1,52 @@
+@model DharmaPatro.ViewModels.ContactMessageViewModel
+@{
+    ViewData["Title"] = "Contact";
+}
+@await Html.PartialAsync("_PageHero", new { Title = "Contact Us", Subtitle = "We would love to hear from you." })
+
+<div class="container-dp section-pad">
+    <div class="content-card">
+        <h3 class="card-title-dp">Get in Touch</h3>
+        <div class="row g-4">
+            <div class="col-md-5">
+                <ul class="footer-contact" style="list-style:none;">
+                    <li><i class="fa-solid fa-location-dot"></i> Kathmandu, Nepal</li>
+                    <li><i class="fa-solid fa-phone"></i> +977 1 1234567</li>
+                    <li><i class="fa-solid fa-envelope"></i> info@dharmapatro.com</li>
+                    <li><i class="fa-solid fa-globe"></i> www.dharmapatro.com</li>
+                </ul>
+            </div>
+            <div class="col-md-7">
+                @if (TempData["ContactSent"] is bool sent && sent)
+                {
+                    <div class="alert alert-success py-2" role="alert">
+                        <i class="fa-solid fa-circle-check me-2"></i>Thank you! Your message has been sent. We will get back to you soon.
+                    </div>
+                }
+                <form method="post" asp-action="Contact" asp-antiforgery="true">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                    <div class="dp-field mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="dp-input" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div class="dp-field mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" type="email" class="dp-input" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="dp-field mb-3">
+                        <label asp-for="Message" class="form-label"></label>
+                        <textarea asp-for="Message" class="dp-textarea" rows="4"></textarea>
+                        <span asp-validation-for="Message" class="text-danger"></span>
+                    </div>
+                    <button type="submit" class="btn-dp-primary"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

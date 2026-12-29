@@ -1,0 +1,141 @@
+@model List<DharmaPatro.Models.ContactMessage>
+@{
+    ViewData["Title"] = "Contact Messages";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "ContactMessages";
+    var selStatus = (string?)ViewData["SelectedStatus"];
+    var selSearch = (string?)ViewData["SelectedSearch"];
+    int allCount = Model.Count;
+    int unreadCount = Model.Count(c => !c.IsRead);
+    int readCount = Model.Count(c => c.IsRead);
+}
+<h2 class="card-title-dp"><i class="fa-regular fa-envelope"></i> Contact Messages</h2>
+
+@if (TempData["ContactSuccess"] != null)
+{
+    <div class="alert alert-success py-2" role="alert">@TempData["ContactSuccess"]</div>
+}
+@if (TempData["ContactError"] != null)
+{
+    <div class="alert alert-danger py-2" role="alert">@TempData["ContactError"]</div>
+}
+
+<div class="content-card">
+    <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
+        <div class="dp-tabs">
+            <a asp-action="ContactMessages" asp-route-status="" asp-route-search="@selSearch" class="dp-tab @(string.IsNullOrEmpty(selStatus) ? "active" : "")">All (@allCount)</a>
+            <a asp-action="ContactMessages" asp-route-status="unread" asp-route-search="@selSearch" class="dp-tab @(selStatus == "unread" ? "active" : "")">Unread (@unreadCount)</a>
+            <a asp-action="ContactMessages" asp-route-status="read" asp-route-search="@selSearch" class="dp-tab @(selStatus == "read" ? "active" : "")">Read (@readCount)</a>
+        </div>
+        <form asp-action="ContactMessages" method="get" class="d-flex gap-2 mb-0">
+            <input name="search" value="@selSearch" class="dp-input" placeholder="Search name, email or message..." style="min-width:240px;" />
+            <input type="hidden" name="status" value="@selStatus" />
+            <button class="dp-btn dp-btn-primary dp-btn-sm">Search</button>
+        </form>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="dp-empty">
+            <div class="dp-empty-ic"><i class="fa-regular fa-envelope"></i></div>
+            <h3>No Contact Messages</h3>
+            <p>No contact messages found.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+        <table class="dp-table2">
+            <thead><tr><th>Name</th><th>Email</th><th>Message</th><th>Received</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    var replied = !string.IsNullOrEmpty(c.Reply);
+                    <tr class="@(!c.IsRead ? "table-warning" : "")">
+                        <td>@c.Name</td>
+                        <td>@c.Email</td>
+                        <td style="max-width:280px;" class="text-truncate">@c.Message</td>
+                        <td>@c.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</td>
+                        <td>
+                            <span class="dp-badge @(replied ? "dp-badge-g" : (!c.IsRead ? "dp-badge-w" : "dp-badge-n"))">@(replied ? "Replied" : c.IsRead ? "Read" : "Unread")</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <button class="dp-btn dp-btn-ghost dp-btn-sm" data-bs-toggle="modal" data-bs-target="#contactModal"
+                                        data-id="@c.Id" data-name="@c.Name" data-email="@c.Email"
+                                        data-message="@c.Message" data-reply="@(c.Reply ?? "")" data-replied="@replied.ToString().ToLower()">
+                                    View
+                                </button>
+                                <form asp-action="ToggleContactRead" method="post" asp-antiforgery="true">
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <button class="dp-btn dp-btn-ghost dp-btn-sm">@(c.IsRead ? "Mark Unread" : "Mark Read")</button>
+                                </form>
+                                <form asp-action="ContactDelete" method="post" asp-antiforgery="true" onsubmit="return confirm('Delete this message?');">
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <button class="dp-btn dp-btn-danger dp-btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="contactModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius:16px;">
+            <div class="modal-header" style="border-bottom:1px solid #eef2f7;">
+                <h5 class="modal-title"><i class="fa-regular fa-envelope me-1"></i> Message from <span id="mName"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3"><a id="mEmail" href="#"></a></div>
+                <div class="mb-3 p-3" style="background:#f8fafc;border-radius:12px;">
+                    <div class="fw-semibold mb-1">Message</div>
+                    <div id="mMessage" style="white-space:pre-wrap;"></div>
+                </div>
+                <div id="replyBox" class="mb-3 p-3" style="background:#ecfdf5;border-radius:12px;display:none;">
+                    <div class="fw-semibold mb-1">Your Reply</div>
+                    <div id="mReply" style="white-space:pre-wrap;"></div>
+                </div>
+                <hr />
+                <form asp-action="ContactReply" method="post" asp-antiforgery="true">
+                    <input type="hidden" name="id" id="mId" />
+                    <div class="dp-field mb-3">
+                        <label class="form-label fw-semibold">Send reply back <span class="req">*</span></label>
+                        <textarea name="reply" class="dp-textarea" rows="3" required placeholder="@(Model.Count > 0 ? $"Write a reply to {Model[0].Name}..." : "Write a reply to this visitor...")"></textarea>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-paper-plane"></i> Send Reply</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var modal = document.getElementById('contactModal');
+        modal.addEventListener('show.bs.modal', function (event) {
+            var btn = event.relatedTarget;
+            document.getElementById('mId').value = btn.dataset.id;
+            document.getElementById('mName').textContent = btn.dataset.name;
+            var email = btn.dataset.email;
+            document.getElementById('mEmail').textContent = email;
+            document.getElementById('mEmail').setAttribute('href', 'mailto:' + email);
+            document.getElementById('mMessage').textContent = btn.dataset.message;
+            var replied = btn.dataset.replied === 'true';
+            var replyBox = document.getElementById('replyBox');
+            if (replied) {
+                document.getElementById('mReply').textContent = btn.dataset.reply;
+                replyBox.style.display = '';
+            } else {
+                replyBox.style.display = 'none';
+            }
+        });
+    });
+</script>

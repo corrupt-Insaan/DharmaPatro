@@ -1,0 +1,109 @@
+<footer class="site-footer" id="contact">
+    @using System.Security.Claims
+    @using Microsoft.AspNetCore.Identity
+    @inject SignInManager<ApplicationUser> SignInManager
+    @{
+        var isAuth = SignInManager.IsSignedIn(User);
+        var isPandit = isAuth && User.IsInRole("Pandit");
+        var isAdmin = isAuth && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"));
+        var isInUserMode = Context.Session.GetInt32("AsUser") == 1;
+    }
+    <div class="footer-ornament" aria-hidden="true"></div>
+    <div class="container-dp">
+        <div class="footer-grid">
+            <div class="footer-col brand-col">
+                <a asp-controller="Home" asp-action="Index" class="navbar-brand-dp footer-brand">
+                    <span class="brand-icon"><i class="fa-solid fa-torii-gate" aria-hidden="true"></i></span>
+                    <span class="brand-text"><span class="brand-dharma">Dharma</span><span class="brand-patro">Patro</span></span>
+                </a>
+                <p class="footer-tagline">Preserving Nepali culture and spirituality through technology.</p>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#" class="social-link" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="#" class="social-link" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" class="social-link" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+                    <a href="#" class="social-link" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li><a asp-controller="Calendar" asp-action="Index">Calendar</a></li>
+                    <li><a asp-controller="Festival" asp-action="Index">Festivals</a></li>
+                    <li><a asp-controller="Puja" asp-action="Index">Puja Guides</a></li>
+                    <li><a asp-controller="Mantra" asp-action="Index">Mantras</a></li>
+                    @if (!isAdmin && !isPandit || isInUserMode)
+                    {
+                    <li><a asp-controller="Pandit" asp-action="Index">Find Pandit</a></li>
+                    }
+                    <li><a asp-controller="Home" asp-action="About">About Us</a></li>
+                    <li><a asp-controller="Home" asp-action="Contact">Contact Us</a></li>
+                </ul>
+            </div>
+
+            @if (!isAdmin && !isPandit || isInUserMode)
+            {
+            <div class="footer-col">
+                <h4 class="footer-heading">Our Services</h4>
+                <ul class="footer-links">
+                    <li><a asp-controller="Calendar" asp-action="Index">Nepali Calendar</a></li>
+                    <li><a asp-controller="Calendar" asp-action="Tithi">Panchang &amp; Tithi</a></li>
+                    @if (!isAdmin && !isPandit || isInUserMode)
+                    {
+                    <li><a asp-controller="Pandit" asp-action="Index">Puja Booking</a></li>
+                    <li><a asp-controller="Pandit" asp-action="Index">Pandit Services</a></li>
+                    }
+                    <li><a asp-controller="Festival" asp-action="Index">Festival Information</a></li>
+                    <li><a asp-controller="Mantra" asp-action="Index">Vrat Katha</a></li>
+                    <li><a asp-controller="Mantra" asp-action="Index">Mantras &amp; Stotra</a></li>
+                    <li><a asp-controller="Home" asp-action="About">Religious Articles</a></li>
+                </ul>
+            </div>
+            }
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Contact Info</h4>
+                <ul class="footer-contact">
+                    <li><i class="fa-solid fa-location-dot"></i> Kathmandu, Nepal</li>
+                    <li><i class="fa-solid fa-phone"></i> +977 1 1234567</li>
+                    <li><i class="fa-solid fa-envelope"></i> info@dharmapatro.com</li>
+                    <li><i class="fa-solid fa-globe"></i> www.dharmapatro.com</li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="footer-heading">Stay Updated</h4>
+                <p class="newsletter-text">Subscribe to our newsletter</p>
+                @if (TempData["NewsletterSuccess"] != null)
+                {
+                    <div class="newsletter-msg newsletter-msg--success" role="alert">@TempData["NewsletterSuccess"]</div>
+                }
+                else if (TempData["NewsletterInfo"] != null)
+                {
+                    <div class="newsletter-msg" role="alert">@TempData["NewsletterInfo"]</div>
+                }
+                else if (TempData["NewsletterError"] != null)
+                {
+                    <div class="newsletter-msg newsletter-msg--error" role="alert">@TempData["NewsletterError"]</div>
+                }
+                <form class="newsletter-form" method="post" asp-controller="Home" asp-action="Subscribe" asp-antiforgery="true">
+                    <div class="newsletter-input-wrap">
+                        <input type="email" name="email" class="newsletter-input" placeholder="Enter your email" aria-label="Email address" required />
+                        <button class="newsletter-btn" type="submit" aria-label="Subscribe"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="bottom-footer">
+            <p class="copyright">&copy; @DateTime.Now.Year DharmaPatro. All Rights Reserved.</p>
+            <ul class="bottom-links">
+                <li><a asp-controller="Home" asp-action="Privacy">Privacy Policy</a></li>
+                <li><a asp-controller="Home" asp-action="Terms">Terms of Service</a></li>
+                <li><a asp-controller="Home" asp-action="Refund">Refund Policy</a></li>
+            </ul>
+        </div>
+    </div>
+</footer>

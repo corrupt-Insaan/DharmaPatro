@@ -1,0 +1,80 @@
+@model DharmaPatro.Models.PujaGuide
+@{
+    ViewData["Title"] = "Add Puja Guide";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Pujas";
+}
+<h2 class="card-title-dp"><i class="fa-solid fa-hands-praying"></i> Add Puja Guide</h2>
+<div class="content-card">
+    <form asp-action="PujaCreate" method="post" asp-antiforgery="true" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="Name">Name <span class="req">*</span></label>
+                    <input asp-for="Name" class="dp-input" />
+                    <span asp-validation-for="Name" class="dp-error"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="Duration">Duration</label>
+                    <input asp-for="Duration" class="dp-input" />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="Muhurat">Muhurat</label>
+                    <input asp-for="Muhurat" class="dp-input" />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="dp-field">
+                    <label asp-for="RelatedFestival">Related Festival</label>
+                    <input asp-for="RelatedFestival" class="dp-input" />
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label asp-for="Description">Description</label>
+                    <textarea asp-for="Description" class="dp-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label asp-for="Samagri">Samagri (materials)</label>
+                    <textarea asp-for="Samagri" class="dp-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label asp-for="Procedure">Procedure</label>
+                    <textarea asp-for="Procedure" class="dp-textarea" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label asp-for="Mantras">Mantras</label>
+                    <textarea asp-for="Mantras" class="dp-textarea" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="dp-field">
+                    <label class="form-label">Puja Guide Photo</label>
+                    <input type="file" name="photo" accept=".jpg,.jpeg,.png,.gif,.webp" class="dp-input" />
+                    <div class="dp-hint">Upload JPG, PNG, GIF or WebP for the puja guide.</div>
+                </div>
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label class="form-check-label" asp-for="IsActive">Active</label>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex gap-2 mt-4">
+            <a asp-action="Pujas" class="dp-btn dp-btn-ghost">Cancel</a>
+            <button type="submit" class="dp-btn dp-btn-primary"><i class="fa-solid fa-save"></i> Save</button>
+        </div>
+    </form>
+</div>

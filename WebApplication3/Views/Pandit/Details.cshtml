@@ -1,0 +1,202 @@
+@model DharmaPatro.Models.Pandit
+@using System.Security.Claims
+@using DharmaPatro.Models
+@{
+    ViewData["Title"] = Model.FullName;
+    ViewData["HeroIcon"] = "fa-solid fa-user-tie";
+    ViewData["HeroCrumb"] = "Pandit Profile";
+    ViewData["HeroCrumbHref"] = (User.IsInRole("SuperAdmin") || User.IsInRole("Admin")) ? "/Admin/Pandits" : "/Pandit";
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var alreadyReviewed = Model.Reviews != null && Model.Reviews.Any(r => r.UserId == userId);
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var isInUserMode = Context.Session.GetInt32("AsUser") == 1;
+    var canBook = isAuth && (!User.IsInRole("SuperAdmin") && !User.IsInRole("Admin") && !User.IsInRole("Pandit") || isInUserMode);
+    var canReview = isAuth && !User.IsInRole("SuperAdmin") && !User.IsInRole("Admin") && !User.IsInRole("Pandit");
+}
+@await Html.PartialAsync("_PageHero", new { Title = Model.FullName, Subtitle = Model.Location })
+
+<div class="container-dp section-pad">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="content-card text-center">
+                @if (!string.IsNullOrEmpty(Model.ProfilePhoto))
+                {
+                    <img src="@Model.ProfilePhoto" alt="Profile Photo" class="mx-auto mb-3" style="width:100px;height:100px;border-radius:50%;object-fit:cover;display:block;" />
+                }
+                else
+                {
+                    <div class="pandit-avatar mx-auto mb-3" style="width:100px;height:100px;font-size:2rem;">@string.Concat(Model.FullName.Where(char.IsUpper).Take(2))</div>
+                }
+                <h3 style="font-family:var(--font-body);font-weight:700;color:var(--ink-900);">@Model.FullName</h3>
+                @if (!Model.IsApproved)
+                {
+                    <span class="dp-badge status-pending mb-2"><i class="fa-solid fa-clock me-1"></i>Pending Approval</span>
+                }
+                else if (Model.IsVerified)
+                {
+                    <span class="dp-badge verified mb-2"><i class="fa-solid fa-circle-check"></i> Verified Pandit</span>
+                }
+                else
+                {
+                    <span class="dp-badge status-pending mb-2">Pending Verification</span>
+                }
+                <div class="pandit-rating" style="justify-content:center;margin:8px 0;">
+                    <span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+                    <span class="rate">@Model.Rating.ToString("0.0")</span> (@Model.ReviewCount Reviews)
+                </div>
+                <div class="pandit-price mb-3">Base: NPR @Model.BasePrice.ToString("N0")</div>
+                @if (!Model.IsApproved)
+                {
+                    <p class="mt-2 mb-0" style="font-size:0.85rem;color:var(--ink-500);">
+                        <i class="fa-solid fa-clock me-1"></i>This pandit is pending approval. Booking will be available once approved.
+                    </p>
+                }
+                else if (canBook)
+                {
+                    <a asp-controller="Booking" asp-action="Create" asp-route-panditId="@Model.Id" class="btn-dp-primary w-100"><i class="fa-regular fa-calendar-check"></i> Book This Pandit</a>
+                }
+                else if (isAuth && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("Pandit")))
+                {
+                    <p class="mt-2 mb-0" style="font-size:0.85rem;color:var(--ink-500);">
+                        <i class="fa-solid fa-circle-info me-1"></i>Booking is available to registered users only.
+                    </p>
+                }
+                @if (isAuth)
+                {
+                    <form asp-controller="Message" asp-action="Start" method="post" asp-antiforgery="true">
+                        <input type="hidden" name="panditId" value="@Model.Id" />
+                        <button type="submit" class="btn-dp-gold w-100 mt-2"><i class="fa-regular fa-comment"></i> Message</button>
+                    </form>
+                }
+                @{
+                    var backUrl = "/Pandit";
+                    if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"))
+                    {
+                        backUrl = "/Admin/Pandits";
+                    }
+                }
+                <a href="@backUrl" class="btn-dp-outline w-100 mt-2"><i class="fa-solid fa-arrow-left"></i> Back</a>
+            </div>
+
+            <div class="content-card">
+                <h4 class="card-title-dp" style="font-size:1.1rem;">Details</h4>
+                <div class="info-list">
+                    <div class="info-row"><span class="info-label">Experience</span><span class="info-value">@Model.ExperienceYears+ Years</span></div>
+                    <div class="info-row"><span class="info-label">Location</span><span class="info-value">@Model.Location</span></div>
+                    @if (!string.IsNullOrEmpty(Model.District)) { <div class="info-row"><span class="info-label">District</span><span class="info-value">@Model.District</span></div> }
+                    @if (!string.IsNullOrEmpty(Model.Languages)) { <div class="info-row"><span class="info-label">Languages</span><span class="info-value">@Model.Languages</span></div> }
+                    <div class="info-row"><span class="info-label">Availability</span><span class="info-value">@(Model.IsAvailable ? "Available" : "Not Available")</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="content-card">
+                <h4 class="card-title-dp">Biography</h4>
+                <p>@(string.IsNullOrEmpty(Model.Biography) ? "No biography provided yet." : Model.Biography)</p>
+            </div>
+
+            <div class="content-card">
+                <h4 class="card-title-dp">Specializations</h4>
+                <div class="pandit-specs">
+                    @foreach (var spec in (Model.Specializations ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <span style="font-size:0.85rem;padding:6px 12px;">@spec.Trim()</span>
+                    }
+                </div>
+            </div>
+
+            @if (Model.Services != null && Model.Services.Any())
+            {
+                <div class="content-card">
+                    <h4 class="card-title-dp">Services &amp; Pricing</h4>
+                    <div class="table-responsive">
+                    <table class="dp-table">
+                        <thead><tr><th>Service</th><th>Price</th></tr></thead>
+                        <tbody>
+                            @foreach (var s in Model.Services.Where(s => s.ReligiousService != null))
+                            {
+                                <tr><td>@s.ReligiousService!.Name</td><td>NPR @s.Price.ToString("N0")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+            }
+
+            <div class="content-card">
+                <h4 class="card-title-dp">Reviews (@Model.ReviewCount)</h4>
+                @if (Model.Reviews != null && Model.Reviews.Count > 0)
+                {
+                    <div class="notif-list">
+                        @foreach (var r in Model.Reviews.Where(r => r.IsApproved))
+                        {
+                            <div class="notif-item">
+                                <div class="dp-avatar" style="width:44px;height:44px;font-size:0.9rem;font-family:var(--font-heading);">@(string.Concat((r.User?.FullName ?? "U").Split(' ').Select(x => x.FirstOrDefault()).Take(2)))</div>
+                                <div class="notif-body">
+                                    @if (!string.IsNullOrEmpty(r.User?.FullName)) { <h5 style="margin:0;">@r.User.FullName</h5> }
+                                    <div class="stars" style="font-size:0.9rem;">@(new string('★', r.Rating))@(new string('☆', 5 - r.Rating))</div>
+                                    <p>@r.Comment</p>
+                                    <div class="notif-time">@r.CreatedAt.ToString("MMMM dd, yyyy")</div>
+                                    @if (!string.IsNullOrEmpty(r.ReplyText))
+                                    {
+                                        <div class="mt-2 p-2 rounded" style="background:var(--cream-100);border-left:3px solid var(--gold-400);">
+                                            <div style="font-weight:700;font-size:0.85rem;color:var(--ink-800);"><i class="fa-solid fa-reply me-1"></i>@(!string.IsNullOrEmpty(r.RepliedByName) ? r.RepliedByName : "Pandit")</div>
+                                            <p style="margin:2px 0 0;font-size:0.9rem;color:var(--ink-700);">@r.ReplyText</p>
+                                            @if (r.RepliedAt.HasValue)
+                                            {
+                                                <div class="notif-time">@r.RepliedAt.Value.ToString("MMMM dd, yyyy")</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="dp-empty" style="padding-top:24px;">
+                        <div class="dp-empty-ic"><i class="fa-regular fa-star"></i></div>
+                        <h3>No reviews yet</h3>
+                        <p>Be the first to share your experience with this pandit.</p>
+                    </div>
+                }
+
+                @if (canReview && !alreadyReviewed)
+                {
+                    <hr style="border-color:var(--cream-200);margin:20px 0;" />
+                    <h5 style="font-weight:700;color:var(--ink-900);margin-bottom:6px;">Write a Review</h5>
+                    @if (TempData["ReviewSaved"] != null)
+                    {
+                        <div class="alert alert-success py-2" role="alert">Thank you! Your review has been submitted and is pending approval.</div>
+                    }
+                    @if (TempData["ReviewError"] != null)
+                    {
+                        <div class="alert alert-danger py-2" role="alert">@TempData["ReviewError"]</div>
+                    }
+                    <form asp-controller="Review" asp-action="Submit" method="post" asp-antiforgery="true">
+                        <input type="hidden" name="PanditId" value="@Model.Id" />
+                        <div class="dp-field mb-3">
+                            <label class="form-label">Your Rating</label>
+                            <div class="d-flex gap-2">
+                                @for (int s = 1; s <= 5; s++)
+                                {
+                                    <label class="mb-0">
+                                        <input type="radio" name="Rating" value="@s" @(s == 5 ? "checked" : "") class="d-none" />
+                                        <span class="star-pick" style="font-size:1.6rem;color:var(--gold-500);cursor:pointer;">&#9733;</span>
+                                    </label>
+                                }
+                            </div>
+                        </div>
+                        <div class="dp-field mb-3">
+                            <label class="form-label">Your Comment</label>
+                            <textarea name="Comment" class="dp-textarea" rows="3" maxlength="1000" required></textarea>
+                        </div>
+                        <button type="submit" class="btn-dp-primary"><i class="fa-solid fa-star"></i> Submit Review</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

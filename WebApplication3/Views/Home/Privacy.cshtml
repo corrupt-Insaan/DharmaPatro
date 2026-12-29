@@ -1,0 +1,60 @@
+﻿@{
+    ViewData["Title"] = "Privacy Policy";
+}
+@await Html.PartialAsync("_PageHero", new { Title = "Privacy Policy", Subtitle = "How we collect, use, and protect your information." })
+
+<div class="container-dp section-pad">
+    <div class="content-card">
+        <h3 class="card-title-dp">Your Privacy Matters</h3>
+        <p>DharmaPatro ("we", "our", "us") is committed to protecting the privacy of our users. This Privacy Policy explains what information we collect, how we use it, and the choices you have.</p>
+        <p class="text-muted"><em>Last updated: @DateTime.Now.ToString("MMMM dd, yyyy")</em></p>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Information We Collect</h3>
+        <ul>
+            <li><strong>Account information:</strong> When you register, we collect your name, email address, phone number, and password (stored securely).</li>
+            <li><strong>Profile information:</strong> For pandits, we collect location, district, province, experience, specializations, languages, base price, and biography.</li>
+            <li><strong>Booking information:</strong> Details of puja and ritual bookings you make through the platform.</li>
+            <li><strong>Messages and reviews:</strong> Content you share in reviews and messages with pandits and administrators.</li>
+            <li><strong>Usage data:</strong> Anonymous data about how you interact with the site to improve our services.</li>
+        </ul>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">How We Use Your Information</h3>
+        <ul>
+            <li>To provide and maintain our services, including calendars, panchang, festivals, and pandit bookings.</li>
+            <li>To process and manage your bookings, reviews, and messages.</li>
+            <li>To send you relevant notifications and newsletters (you may unsubscribe at any time).</li>
+            <li>To improve the platform, its features, and user experience.</li>
+            <li>To respond to your contact messages and support requests.</li>
+        </ul>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Data Sharing</h3>
+        <p>We do not sell your personal information. We share data only with:</p>
+        <ul>
+            <li><strong>Pandits:</strong> The information needed to deliver a requested service (e.g., name and contact details for bookings).</li>
+            <li><strong>Service providers:</strong> Trusted partners who help operate the platform (e.g., hosting), bound by confidentiality.</li>
+            <li><strong>Legal requirements:</strong> When required by law or to protect rights and safety.</li>
+        </ul>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Data Security</h3>
+        <p>We use industry-standard safeguards including encrypted connections (HTTPS), secure password hashing, and role-based access controls to protect your information from unauthorized access, alteration, or loss.</p>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Your Rights</h3>
+        <ul>
+            <li>Access and review the personal information we hold about you.</li>
+            <li>Update or correct your profile information at any time.</li>
+            <li>Request deletion of your account and associated data.</li>
+            <li>Unsubscribe from marketing communications.</li>
+        </ul>
+        <p>To exercise any of these rights, please contact us at <a href="mailto:privacy@dharmapatro.com">privacy@dharmapatro.com</a>.</p>
+    </div>
+</div>

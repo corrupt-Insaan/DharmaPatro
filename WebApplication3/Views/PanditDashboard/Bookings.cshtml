@@ -1,0 +1,119 @@
+@model List<DharmaPatro.Models.Booking>
+@using DharmaPatro.Models
+@{
+    ViewData["Title"] = "My Bookings";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Bookings";
+    var guideByService = ViewData["GuideByService"] as Dictionary<string, int> ?? new Dictionary<string, int>();
+    var selectedStatus = ViewData["SelectedStatus"] as string ?? "";
+    var search = ViewData["Search"] as string ?? "";
+    var allStatuses = new[] { "All", "Pending", "Confirmed", "Completed", "Cancelled", "Rejected" };
+    var hasFilters = !string.IsNullOrEmpty(search) || !string.IsNullOrEmpty(selectedStatus);
+}
+
+<div class="dp-page-title">My Bookings</div>
+<div class="dp-page-sub">Manage and update bookings assigned to you. @Model.Count total shown.</div>
+
+@if (TempData["BookingSuccess"] != null)
+{
+    <div style="display:flex;align-items:center;gap:10px;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:0.88rem;font-weight:500;">
+        <i class="fa-solid fa-circle-check"></i> @TempData["BookingSuccess"]
+    </div>
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div class="dp-tabs">
+        @foreach (var s in allStatuses)
+        {
+            var st = s == "All" ? "" : s;
+            <a class="dp-tab @(selectedStatus == st ? "active" : "")" href="/PanditDashboard/Bookings?status=@st&search=@Uri.EscapeDataString(search)">@s</a>
+        }
+    </div>
+    <form method="get" action="/PanditDashboard/Bookings" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="status" value="@selectedStatus" />
+        <div class="dp-tb-search" style="width:240px;">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="search" value="@search" placeholder="Search customer, phone, service..." aria-label="Search bookings" />
+        </div>
+        <button type="submit" class="dp-btn dp-btn-ghost dp-btn-sm">Search</button>
+        @if (hasFilters)
+        {
+            <a href="/PanditDashboard/Bookings" class="dp-btn dp-btn-ghost dp-btn-sm" aria-label="Clear filters"><i class="fa-solid fa-xmark"></i></a>
+        }
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="dp-card">
+        <div class="dp-empty">
+            <div class="dp-empty-ic"><i class="fa-regular fa-calendar"></i></div>
+            <h3>@(hasFilters ? "No matching bookings" : "No bookings yet")</h3>
+            <p>@(hasFilters ? "Try adjusting your filters or search." : "Bookings assigned to you will appear here.")</p>
+            @if (hasFilters)
+            {
+                <a href="/PanditDashboard/Bookings" class="dp-btn dp-btn-primary dp-btn-sm">Clear Filters</a>
+            }
+            else
+            {
+                <a href="/PanditDashboard" class="dp-btn dp-btn-ghost dp-btn-sm">Back to Dashboard</a>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="dp-card">
+        <div style="overflow-x:auto;">
+            <table class="dp-table2">
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Date &amp; Time</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model)
+                    {
+                        <tr>
+                            <td style="font-weight:600;color:var(--text-1);">
+                                @if (b.ReligiousService != null && guideByService.TryGetValue(b.ReligiousService.Name, out var guideId))
+                                {
+                                    <a href="/Puja/Details/@guideId" style="text-decoration:none;color:var(--brand-600);">@b.ReligiousService.Name</a>
+                                }
+                                else
+                                {
+                                    @(b.ReligiousService?.Name ?? "—")
+                                }
+                            </td>
+                            <td>@(!string.IsNullOrEmpty(b.User?.FullName) ? b.User!.FullName : b.CustomerName)</td>
+                            <td>@b.Phone</td>
+                            <td>@b.BookingDate.ToString("MMM dd, yyyy") <span style="color:var(--text-3);">·</span> @b.BookingTime.ToString(@"hh\:mm")</td>
+                            <td><span class="dp-badge st-@b.Status.ToLower()">@b.Status</span></td>
+                            <td style="text-align:right;white-space:nowrap;">
+                                <form asp-action="UpdateStatus" method="post" asp-antiforgery="true" class="d-inline-flex align-items-center gap-2">
+                                    <input type="hidden" name="id" value="@b.Id" />
+                                    <select name="status" class="dp-select" style="width:auto;padding:5px 10px;font-size:0.8rem;">
+                                        @foreach (var s in BookingStatus.All)
+                                        {
+                                            <option value="@s" selected="@(s == b.Status)">@s</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="dp-btn dp-btn-ghost dp-btn-sm" aria-label="Update status"><i class="fa-solid fa-rotate"></i></button>
+                                </form>
+                                <form asp-action="Delete" method="post" asp-antiforgery="true" class="d-inline" onsubmit="return confirm('Delete booking #@b.Id?');">
+                                    <input type="hidden" name="id" value="@b.Id" />
+                                    <button type="submit" class="dp-btn dp-btn-danger dp-btn-sm" aria-label="Delete booking"><i class="fa-solid fa-trash-can"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

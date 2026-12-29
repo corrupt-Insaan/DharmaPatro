@@ -1,0 +1,85 @@
+<Slide style={{ width: 1280, height: 720, backgroundColor: '#FFFFFF', position: 'relative', padding: 0, fontFamily: 'Calibri' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, backgroundColor: '#E00000' }} />
+    <Image src="assets/watermark_bust.png" style={{ position: 'absolute', top: 150, left: 415, width: 450, opacity: 0.28 }} />
+
+    <Box style={{ position: 'absolute', top: 56, left: 0, width: 1280, height: 588, padding: '30px 64px 0 64px', display: 'flex', flexDirection: 'column' }}>
+        <Box style={{ height: 56, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 6, height: 36, backgroundColor: '#E00000' }} />
+                <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#E00000' }}>Work &amp; responsibilities</Text>
+            </Box>
+            <Text style={{ fontSize: 13, color: '#5F5F5F' }}>06 / 14</Text>
+        </Box>
+
+        <Box style={{ height: 482, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' }}>Nine weeks, delivered in weekly increments</Text>
+
+            <Box style={{ display: 'flex', flexDirection: 'row', gap: 11, marginTop: 20 }}>
+                <Box style={{ width: 118, height: 68, backgroundColor: '#E00000', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#FFFFFF' }}>WEEK 1</Text>
+                    <Text style={{ fontSize: 12, color: '#FFFFFF', marginTop: 3 }}>Setup</Text>
+                </Box>
+                <Box style={{ width: 118, height: 68, backgroundColor: '#F7F4F2', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#E00000' }}>WEEK 2</Text>
+                    <Text style={{ fontSize: 12, color: '#1A1A1A', marginTop: 3 }}>Schema</Text>
+                </Box>
+                <Box style={{ width: 118, height: 68, backgroundColor: '#F7F4F2', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#E00000' }}>WEEK 3</Text>
+                    <Text style={{ fontSize: 12, color: '#1A1A1A', marginTop: 3 }}>Calendar</Text>
+                </Box>
+                <Box style={{ width: 118, height: 68, backgroundColor: '#F7F4F2', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#E00000' }}>WEEK 4</Text>
+                    <Text style={{ fontSize: 12, color: '#1A1A1A', marginTop: 3 }}>Public site</Text>
+                </Box>
+                <Box style={{ width: 118, height: 68, backgroundColor: '#F7F4F2', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#E00000' }}>WEEK 5</Text>
+                    <Text style={{ fontSize: 12, color: '#1A1A1A', marginTop: 3 }}>Identity</Text>
+                </Box>
+                <Box style={{ width: 118, height: 68, backgroundColor: '#F7F4F2', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#E00000' }}>WEEK 6</Text>
+                    <Text style={{ fontSize: 12, color: '#1A1A1A', marginTop: 3 }}>Booking</Text>
+                </Box>
+                <Box style={{ width: 118, height: 68, backgroundColor: '#F7F4F2', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#E00000' }}>WEEK 7</Text>
+                    <Text style={{ fontSize: 12, color: '#1A1A1A', marginTop: 3 }}>Panels</Text>
+                </Box>
+                <Box style={{ width: 118, height: 68, backgroundColor: '#F7F4F2', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#E00000' }}>WEEK 8</Text>
+                    <Text style={{ fontSize: 12, color: '#1A1A1A', marginTop: 3 }}>Interface</Text>
+                </Box>
+                <Box style={{ width: 118, height: 68, backgroundColor: '#F7F4F2', borderRadius: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#E00000' }}>WEEK 9</Text>
+                    <Text style={{ fontSize: 12, color: '#1A1A1A', marginTop: 3 }}>Verify</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ display: 'flex', flexDirection: 'row', gap: 32, marginTop: 30 }}>
+                <Box style={{ width: 560, display: 'flex', flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#E00000' }}>What I owned</Text>
+                    <Box style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        <Text style={{ fontSize: 15, color: '#1A1A1A' }}>·  Domain model and relational schema with the Entity Framework Core migration chain</Text>
+                        <Text style={{ fontSize: 15, color: '#1A1A1A' }}>·  Bikram Sambat conversion engine and the panchang and muhurat services</Text>
+                        <Text style={{ fontSize: 15, color: '#1A1A1A' }}>·  Public content modules: calendar, festivals, puja guides and mantras</Text>
+                        <Text style={{ fontSize: 15, color: '#1A1A1A' }}>·  Identity, booking, review and messaging subsystems</Text>
+                        <Text style={{ fontSize: 15, color: '#1A1A1A' }}>·  Member, pandit and administrative panels with role-scoped search</Text>
+                        <Text style={{ fontSize: 15, color: '#1A1A1A' }}>·  Responsive design system, defect diagnosis and architecture documentation</Text>
+                    </Box>
+                </Box>
+                <Box style={{ width: 560, display: 'flex', flexDirection: 'column' }}>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#E00000' }}>How we worked</Text>
+                    <Box style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        <Text style={{ fontSize: 15, color: '#1A1A1A' }}>·  Weekly planning discussion, then a demonstrable slice each week</Text>
+                        <Text style={{ fontSize: 15, color: '#1A1A1A' }}>·  Daily stand-up on progress, blockers and decisions</Text>
+                        <Text style={{ fontSize: 15, color: '#1A1A1A' }}>·  Every increment closed with a build and a verification pass</Text>
+                        <Text style={{ fontSize: 15, color: '#1A1A1A' }}>·  Work reviewed by the project manager before it was accepted</Text>
+                    </Box>
+                </Box>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 644, left: 0, width: 1280, height: 76, borderTop: '2px solid #E00000', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '0 64px' }}>
+        <Image src="assets/lincoln_logo.png" style={{ height: 46, width: 176 }} />
+        <Image src="assets/texas_logo.png" style={{ height: 46, width: 132 }} />
+    </Box>
+</Slide>

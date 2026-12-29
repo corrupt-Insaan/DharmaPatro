@@ -1,0 +1,58 @@
+@model List<DharmaPatro.Models.Conversation>
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Messages";
+    var isAuth = SignInManager.IsSignedIn(User);
+    var isPandit = isAuth && User.IsInRole("Pandit");
+    var isAdmin = isAuth && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"));
+    var isInUserMode = Context.Session.GetInt32("AsUser") == 1;
+    var showPanditSection = (isAuth && !isAdmin && !isPandit) || isInUserMode;
+}
+@await Html.PartialAsync("_PageHero", new { Title = "Messages", Subtitle = "Your conversations with pandits and devotees." })
+
+<div class="container-dp section-pad">
+    @if (Model.Count == 0)
+    {
+        <div class="content-card">
+            <div class="dp-empty">
+                <div class="dp-empty-ic"><i class="fa-regular fa-comments"></i></div>
+                <h3>No conversations yet</h3>
+                @if (showPanditSection)
+                {
+                <p>When you book a pandit, you can start a conversation to coordinate details.</p>
+                <a asp-controller="Pandit" asp-action="Index" class="btn-dp-primary"><i class="fa-solid fa-torii-gate"></i> Find a Pandit</a>
+                }
+                else
+                {
+                <p>Start a conversation with devotees who request your services.</p>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="content-card p-2">
+            @foreach (var c in Model)
+            {
+                var unread = c.Messages?.Count(m => !m.IsRead) ?? 0;
+                var otherName = c.Pandit?.FullName ?? c.User?.FullName ?? c.User?.Email ?? "Contact";
+                var lastMsg = c.Messages?.OrderByDescending(m => m.CreatedAt).FirstOrDefault();
+                <a asp-action="Chat" asp-route-id="@c.Id" class="d-flex align-items-center gap-3 p-3 mb-2" style="border:1px solid var(--cream-200);border-radius:14px;text-decoration:none;color:inherit;transition:border-color .2s ease,box-shadow .2s ease;">
+                    <div class="dp-avatar" style="width:46px;height:46px;font-family:var(--font-heading);">@string.Concat((otherName).Split(' ').Select(x => x.FirstOrDefault()).Take(2))</div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong style="color:var(--ink-900);">@otherName</strong>
+                            @if (unread > 0) { <span class="dp-badge-w dp-badge">@unread new</span> }
+                        </div>
+                        <div class="text-muted" style="font-size:0.9rem;">@(lastMsg?.Body.Length > 60 ? lastMsg.Body.Substring(0, 60) + "…" : lastMsg?.Body ?? "Start a conversation")</div>
+                        @if (lastMsg != null) { <div class="notif-time mt-1">@lastMsg.CreatedAt.ToString("MMM dd, hh:mm tt")</div> }
+                    </div>
+                    <i class="fa-solid fa-chevron-right" style="color:var(--gold-500);"></i>
+                </a>
+            }
+        </div>
+    }
+</div>

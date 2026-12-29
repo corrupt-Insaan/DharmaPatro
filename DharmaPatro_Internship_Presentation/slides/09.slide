@@ -1,0 +1,77 @@
+<Slide style={{ width: 1280, height: 720, backgroundColor: '#FFFFFF', position: 'relative', padding: 0, fontFamily: 'Calibri' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, backgroundColor: '#E00000' }} />
+    <Image src="assets/watermark_bust.png" style={{ position: 'absolute', top: 150, left: 415, width: 450, opacity: 0.28 }} />
+
+    <Box style={{ position: 'absolute', top: 56, left: 0, width: 1280, height: 588, padding: '30px 64px 0 64px', display: 'flex', flexDirection: 'column' }}>
+        <Box style={{ height: 56, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 6, height: 36, backgroundColor: '#E00000' }} />
+                <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#E00000' }}>Technologies used</Text>
+            </Box>
+            <Text style={{ fontSize: 13, color: '#5F5F5F' }}>09 / 14</Text>
+        </Box>
+
+        <Box style={{ height: 482, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' }}>One integrated .NET stack, chosen deliberately</Text>
+
+            <Box style={{ display: 'flex', flexDirection: 'row', gap: 24, marginTop: 22 }}>
+                <Box style={{ width: 368, height: 122, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '18px 22px', borderTop: '4px solid #E00000' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', letterSpacing: 1.2, color: '#5F5F5F' }}>RUNTIME &amp; FRAMEWORK</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>ASP.NET Core MVC on .NET 10</Text>
+                    <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 6 }}>Host, routing, model binding, view rendering</Text>
+                </Box>
+                <Box style={{ width: 368, height: 122, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '18px 22px', borderTop: '4px solid #E00000' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', letterSpacing: 1.2, color: '#5F5F5F' }}>LANGUAGE</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>C# 13</Text>
+                    <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 6 }}>Server-side implementation language</Text>
+                </Box>
+                <Box style={{ width: 368, height: 122, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '18px 22px', borderTop: '4px solid #E00000' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', letterSpacing: 1.2, color: '#5F5F5F' }}>DATA</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>EF Core 10 · SQL Server</Text>
+                    <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 6 }}>Mapping, migrations and persistence</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ display: 'flex', flexDirection: 'row', gap: 24, marginTop: 20 }}>
+                <Box style={{ width: 368, height: 122, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '18px 22px', borderTop: '4px solid #E00000' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', letterSpacing: 1.2, color: '#5F5F5F' }}>IDENTITY</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>ASP.NET Core Identity</Text>
+                    <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 6 }}>Users, roles, lockout and permissions</Text>
+                </Box>
+                <Box style={{ width: 368, height: 122, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '18px 22px', borderTop: '4px solid #E00000' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', letterSpacing: 1.2, color: '#5F5F5F' }}>PRESENTATION</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>Razor · CSS3 · JavaScript</Text>
+                    <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 6 }}>Design tokens and a responsive layout</Text>
+                </Box>
+                <Box style={{ width: 368, height: 122, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '18px 22px', borderTop: '4px solid #E00000' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', letterSpacing: 1.2, color: '#5F5F5F' }}>TOOLING</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>Visual Studio · Git · dotnet-ef</Text>
+                    <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 6 }}>Development, version control, migrations</Text>
+                </Box>
+            </Box>
+
+            <Box style={{ display: 'flex', flexDirection: 'row', gap: 24, marginTop: 20 }}>
+                <Box style={{ width: 368, height: 122, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '18px 22px', borderTop: '4px solid #E00000' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', letterSpacing: 1.2, color: '#5F5F5F' }}>VERIFICATION</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>Scripted HTTP probing</Text>
+                    <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 6 }}>Real form posts, then direct database checks</Text>
+                </Box>
+                <Box style={{ width: 368, height: 122, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '18px 22px', borderTop: '4px solid #E00000' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', letterSpacing: 1.2, color: '#5F5F5F' }}>SESSION</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>Distributed memory cache</Text>
+                    <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 6 }}>Backs the "use as a user" mode switch</Text>
+                </Box>
+                <Box style={{ width: 368, height: 122, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '18px 22px', borderTop: '4px solid #E00000' }}>
+                    <Text style={{ fontSize: 12, fontWeight: 'bold', letterSpacing: 1.2, color: '#5F5F5F' }}>DOCUMENTATION</Text>
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A', marginTop: 8 }}>Architecture notes</Text>
+                    <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 6 }}>Written for the next maintainer</Text>
+                </Box>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 644, left: 0, width: 1280, height: 76, borderTop: '2px solid #E00000', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '0 64px' }}>
+        <Image src="assets/lincoln_logo.png" style={{ height: 46, width: 176 }} />
+        <Image src="assets/texas_logo.png" style={{ height: 46, width: 132 }} />
+    </Box>
+</Slide>

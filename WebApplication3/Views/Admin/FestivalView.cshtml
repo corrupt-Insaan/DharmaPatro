@@ -1,0 +1,84 @@
+@model DharmaPatro.Models.Festival
+@{
+    ViewData["Title"] = "Festival Details";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Festivals";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="card-title-dp mb-0"><i class="fa-solid fa-star"></i> @Model.Name</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Festivals" class="dp-btn dp-btn-ghost"><i class="fa-solid fa-arrow-left me-1"></i> Back to Festivals</a>
+        <a asp-action="FestivalEdit" asp-route-id="@Model.Id" class="dp-btn dp-btn-primary"><i class="fa-solid fa-pen me-1"></i> Edit</a>
+    </div>
+</div>
+
+@if (!Model.IsActive)
+{
+    <div class="alert alert-warning py-2" role="alert"><i class="fa-solid fa-triangle-exclamation me-1"></i> This festival is inactive.</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.Image))
+{
+    <div class="mb-4">
+        <img src="@Model.Image" alt="@Model.Name" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;" onerror="this.style.display='none';" />
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="content-card mb-4">
+            <h4 class="card-title-dp" style="font-size:1rem;">Description</h4>
+            <p style="line-height:1.7;color:var(--ink-700);white-space:pre-line;">@(string.IsNullOrEmpty(Model.Description) ? "—" : Model.Description)</p>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.History))
+        {
+            <div class="content-card mb-4">
+                <h4 class="card-title-dp" style="font-size:1rem;">History</h4>
+                <p style="line-height:1.7;color:var(--ink-700);white-space:pre-line;">@Model.History</p>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.Significance))
+        {
+            <div class="content-card mb-4">
+                <h4 class="card-title-dp" style="font-size:1rem;">Religious Significance</h4>
+                <p style="line-height:1.7;color:var(--ink-700);white-space:pre-line;">@Model.Significance</p>
+            </div>
+        }
+    </div>
+    <div class="col-md-4">
+        <div class="content-card mb-4">
+            <h4 class="card-title-dp" style="font-size:1rem;">Details</h4>
+            <div class="info-list">
+                <div class="info-row"><span class="info-label">Status</span><span class="info-value">@(Model.IsActive ? "Active" : "Inactive")</span></div>
+                <div class="info-row"><span class="info-label">Featured</span><span class="info-value">@(Model.IsFeatured ? "Yes" : "No")</span></div>
+                <div class="info-row"><span class="info-label">Category</span><span class="info-value">@(Model.Category?.Name ?? "—")</span></div>
+                <div class="info-row"><span class="info-label">Date (BS)</span><span class="info-value">@(string.IsNullOrEmpty(Model.DateText) ? "—" : Model.DateText)</span></div>
+                <div class="info-row"><span class="info-label">Nepali Name</span><span class="info-value">@(string.IsNullOrEmpty(Model.NepaliName) ? "—" : Model.NepaliName)</span></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.Rituals))
+{
+    <div class="content-card mb-4">
+        <h4 class="card-title-dp" style="font-size:1rem;">Rituals</h4>
+        <p style="white-space:pre-line;line-height:1.7;color:var(--ink-700);">@Model.Rituals</p>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.PujaProcedure))
+{
+    <div class="content-card mb-4">
+        <h4 class="card-title-dp" style="font-size:1rem;">Puja Procedure</h4>
+        <p style="white-space:pre-line;line-height:1.7;color:var(--ink-700);">@Model.PujaProcedure</p>
+    </div>
+}
+
+@if (!string.IsNullOrEmpty(Model.RelatedMantras))
+{
+    <div class="content-card">
+        <h4 class="card-title-dp" style="font-size:1rem;">Related Mantras</h4>
+        <p style="white-space:pre-line;line-height:1.7;color:var(--ink-700);">@Model.RelatedMantras</p>
+    </div>
+}

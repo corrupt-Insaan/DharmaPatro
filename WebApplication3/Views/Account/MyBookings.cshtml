@@ -1,0 +1,89 @@
+@model List<DharmaPatro.Models.Booking>
+@using DharmaPatro.Models
+@{
+    ViewData["Title"] = "My Bookings";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Bookings";
+    var statuses = new[] { "Pending", "Confirmed", "Completed", "Cancelled", "Rejected" };
+}
+
+<div class="dp-page-title">My Bookings</div>
+<div class="dp-page-sub">Track the status of your puja and ritual bookings.</div>
+
+<div class="dp-tabs mb-4">
+    <button type="button" class="dp-tab active" data-filter="All">All (@Model.Count)</button>
+    @foreach (var s in statuses)
+    {
+        <button type="button" class="dp-tab" data-filter="@s">@s (@Model.Count(b => b.Status == s))</button>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="dp-card">
+        <div class="dp-empty">
+            <div class="dp-empty-ic"><i class="fa-regular fa-calendar-check"></i></div>
+            <h3>No bookings yet</h3>
+            <p>Book a pandit to start your puja journey.</p>
+            <a asp-controller="Pandit" asp-action="Index" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-user-tie"></i> Find a Pandit</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="dp-card">
+        <div style="overflow-x:auto;">
+            <table class="dp-table2" id="bookingsTable">
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Pandit</th>
+                        <th>Date &amp; Time</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model)
+                    {
+                        <tr data-status="@b.Status">
+                            <td style="color:var(--text-1);font-weight:600;">@(b.ReligiousService?.Name ?? "—")</td>
+                            <td>@b.Pandit?.FullName</td>
+                            <td>@b.BookingDate.ToString("MMM dd, yyyy") <span style="color:var(--text-3);">·</span> @b.BookingTime.ToString(@"hh\:mm")</td>
+                            <td><span class="dp-badge st-@b.Status.ToLower()">@b.Status</span></td>
+                            <td style="text-align:right;white-space:nowrap;">
+                                <a asp-controller="Booking" asp-action="Details" asp-route-id="@b.Id" class="dp-btn dp-btn-ghost dp-btn-sm" style="margin-right:6px;"><i class="fa-solid fa-eye"></i> View</a>
+                                @if (b.Status == BookingStatus.Pending || b.Status == BookingStatus.Confirmed)
+                                {
+                                    <form asp-controller="Booking" asp-action="Cancel" method="post" asp-antiforgery="true" class="d-inline" onsubmit="return confirm('Cancel this booking?');">
+                                        <input type="hidden" name="id" value="@b.Id" />
+                                        <button type="submit" class="dp-btn dp-btn-danger dp-btn-sm"><i class="fa-solid fa-xmark"></i> Cancel</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+@section Scripts {
+<script>
+    (function () {
+        var tabs = document.querySelectorAll('.dp-tab[data-filter]');
+        var rows = document.querySelectorAll('#bookingsTable tbody tr[data-status]');
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                tabs.forEach(function (t) { t.classList.remove('active'); });
+                tab.classList.add('active');
+                var filter = tab.getAttribute('data-filter');
+                rows.forEach(function (row) {
+                    row.style.display = (filter === 'All' || row.getAttribute('data-status') === filter) ? '' : 'none';
+                });
+            });
+        });
+    })();
+</script>
+}

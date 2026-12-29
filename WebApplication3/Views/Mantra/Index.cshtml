@@ -1,0 +1,68 @@
+@model List<DharmaPatro.Models.Mantra>
+@{
+    ViewData["Title"] = "Mantras";
+    ViewData["HeroIcon"] = "fa-solid fa-spa";
+    ViewData["HeroCrumb"] = "Mantra Library";
+    var categories = (List<DharmaPatro.Models.MantraCategory>?)ViewBag.Categories ?? new();
+    var selected = (int?)ViewBag.SelectedCategory;
+    var search = (string?)ViewBag.Search;
+    var coverStyles = new[] {
+        "background:linear-gradient(135deg,#1a237e,#3949ab);",
+        "background:linear-gradient(135deg,#283593,#5c6bc0);",
+        "background:linear-gradient(135deg,#4527a0,#7e57c2);",
+        "background:linear-gradient(135deg,#0d47a1,#42a5f5);"
+    };
+}
+@await Html.PartialAsync("_PageHero", new { Title = "Sacred Mantra Library", Subtitle = "Search and learn the sacred mantras of Nepali tradition." })
+
+<div class="container-dp section-pad">
+    <div class="content-card filter-bar-card">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0">
+            <div class="d-flex flex-wrap">
+                <a class="filter-chip @(selected == null ? "active" : "")" asp-action="Index" asp-route-category="" asp-route-search="@search">All</a>
+                @foreach (var c in categories)
+                {
+                    <a class="filter-chip @(selected == c.Id ? "active" : "")" asp-action="Index" asp-route-category="@c.Id" asp-route-search="@search">@c.Name</a>
+                }
+            </div>
+            <form method="get" class="d-flex gap-2 filter-toolbar">
+                <input name="search" value="@search" class="dp-input" placeholder="Search mantras..." style="width:240px;max-width:100%;" />
+                <button class="btn-dp-primary btn-sm" type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new {
+            Title = "No mantras found",
+            Deva = "ॐ",
+            Message = string.IsNullOrEmpty(search) && selected == null
+                ? "There are no mantras published yet. Check back soon."
+                : "Try adjusting your search or category filter.",
+            CtaText = "Clear filters",
+            CtaHref = Url.Action("Index"),
+            CtaIcon = "fa-solid fa-rotate-left"
+        })" />
+    }
+    else
+    {
+        <div class="item-grid">
+            @foreach (var m in Model)
+            {
+                var idx = Model.IndexOf(m);
+                <a asp-action="Details" asp-route-id="@m.Id" class="item-card" style="text-decoration:none;color:inherit;">
+                    <div class="item-cover" style="@(coverStyles[idx % coverStyles.Length])"><span>ॐ</span></div>
+                    <div class="item-body">
+                        <h3>@m.Title</h3>
+                        <div class="item-cat mb-2">@m.Category?.Name</div>
+                        <p>@m.NepaliMeaning</p>
+                        <div class="item-footer">
+                            <span class="btn-dp-gold btn-sm">Chant Mantra</span>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,334 @@
+@model DharmaPatro.ViewModels.PanditDashboardViewModel
+@using DharmaPatro.Models
+@{
+    ViewData["Title"] = "Pandit Dashboard";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Dashboard";
+    var p = Model.Pandit!;
+    var firstName = p.FullName?.Split(' ').FirstOrDefault() ?? "Pandit";
+    var matched = Model.AllServices.Where(s => Model.SelectedServiceIds.Contains(s.Id)).ToList();
+}
+
+<div class="dp-page-title">Pandit Dashboard</div>
+<div class="dp-page-sub">Welcome back, <strong>@firstName</strong>. Here is an overview of your services, bookings and reviews.</div>
+
+<div class="dp-card mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        @if (!string.IsNullOrEmpty(p.ProfilePhoto))
+        {
+            <img class="dp-avatar" src="@p.ProfilePhoto" alt="@p.FullName" style="width:64px;height:64px;font-size:1.4rem;" />
+        }
+        else
+        {
+            <span class="dp-avatar" style="width:64px;height:64px;font-size:1.4rem;">@string.Concat((p.FullName ?? "P").Split(' ').Select(x => x.FirstOrDefault()).Take(2))</span>
+        }
+        <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h3 style="margin:0;font-family:var(--font-display);font-weight:800;color:var(--text-1);font-size:1.2rem;">@p.FullName</h3>
+                @if (p.IsVerified)
+                {
+                    <span class="dp-badge dp-badge-g"><i class="fa-solid fa-circle-check"></i> Verified</span>
+                }
+                else if (!p.IsApproved)
+                {
+                    <span class="dp-badge dp-badge-w"><i class="fa-solid fa-clock"></i> Pending Approval</span>
+                }
+                else
+                {
+                    <span class="dp-badge dp-badge-w"><i class="fa-solid fa-user-clock"></i> Pending Verification</span>
+                }
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:0.84rem;color:var(--text-3);">
+                <span><i class="fa-solid fa-location-dot" style="margin-right:4px;color:var(--accent-500);"></i>@p.Location</span>
+                <span><i class="fa-solid fa-star" style="margin-right:4px;color:var(--gold-500);"></i>@Model.AvgRating.ToString("0.0") (@p.ReviewCount reviews)</span>
+                <span><i class="fa-solid fa-circle-check" style="margin-right:4px;color:var(--ok);"></i>@(p.IsAvailable ? "Available" : "Unavailable")</span>
+            </div>
+        </div>
+        <div class="ms-auto d-flex gap-2 flex-wrap">
+            <a asp-action="Setup" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-pen"></i> Edit Profile</a>
+            <a asp-controller="Pandit" asp-action="Details" asp-route-id="@p.Id" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-eye"></i> View Public Profile</a>
+        </div>
+    </div>
+</div>
+
+<div class="dp-grid-4 mb-4">
+    <a class="dp-stat" href="/PanditDashboard/Bookings">
+        <div class="dp-stat-ic"><i class="fa-regular fa-calendar-check"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.TotalBookings</div>
+            <div class="dp-stat-label">Total Bookings</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/PanditDashboard/Bookings?status=Pending">
+        <div class="dp-stat-ic tint-gold"><i class="fa-solid fa-hourglass-half"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.PendingBookings</div>
+            <div class="dp-stat-label">Pending</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/PanditDashboard/Bookings?status=Confirmed">
+        <div class="dp-stat-ic tint-blue"><i class="fa-solid fa-check-double"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.ConfirmedBookings</div>
+            <div class="dp-stat-label">Confirmed</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/PanditDashboard/Bookings?status=Completed">
+        <div class="dp-stat-ic tint-green"><i class="fa-solid fa-circle-check"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.CompletedBookings</div>
+            <div class="dp-stat-label">Completed</div>
+        </div>
+    </a>
+</div>
+
+<div class="dp-grid-4 mb-4">
+    <a class="dp-stat" href="/PanditDashboard/Reviews">
+        <div class="dp-stat-ic"><i class="fa-solid fa-star"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.ApprovedReviewCount</div>
+            <div class="dp-stat-label">Approved Reviews</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/PanditDashboard/Reviews">
+        <div class="dp-stat-ic tint-gold"><i class="fa-solid fa-ranking-star"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.AvgRating.ToString("0.0")</div>
+            <div class="dp-stat-label">Average Rating</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/PanditDashboard/ManageServices">
+        <div class="dp-stat-ic tint-blue"><i class="fa-solid fa-list-check"></i></div>
+        <div>
+            <div class="dp-stat-num">@Model.SelectedServiceIds.Count</div>
+            <div class="dp-stat-label">Active Services</div>
+        </div>
+    </a>
+    <a class="dp-stat" href="/PanditDashboard/Setup">
+        <div class="dp-stat-ic tint-green"><i class="fa-solid fa-briefcase"></i></div>
+        <div>
+            <div class="dp-stat-num">@p.ExperienceYears</div>
+            <div class="dp-stat-label">Years Experience</div>
+        </div>
+    </a>
+</div>
+
+<div class="dp-grid-2 mb-4">
+    <div class="dp-card">
+        <div class="dp-card-head">
+            <h4 class="dp-card-title"><i class="fa-solid fa-chart-column"></i>Bookings by Month</h4>
+            <div class="d-flex align-items-center gap-1">
+                <a href="/PanditDashboard?bookingYear=@(Model.SelectedBookingYear - 1)" class="dp-btn dp-btn-ghost dp-btn-sm" style="width:30px;height:30px;padding:0;border-radius:8px;"><i class="fa-solid fa-chevron-left" style="font-size:0.65rem;"></i></a>
+                <span style="font-weight:600;font-size:0.85rem;min-width:40px;text-align:center;">@Model.SelectedBookingYear</span>
+                <a href="/PanditDashboard?bookingYear=@(Model.SelectedBookingYear + 1)" class="dp-btn dp-btn-ghost dp-btn-sm" style="width:30px;height:30px;padding:0;border-radius:8px;"><i class="fa-solid fa-chevron-right" style="font-size:0.65rem;"></i></a>
+            </div>
+        </div>
+        <div class="d-flex gap-3 mb-2" style="font-size:0.78rem;color:var(--text-2);">
+            <span><strong>@Model.BookingsYearTotal</strong> total</span>
+            <span><strong>@Model.BookingsMonthlyAvg</strong> avg/mo</span>
+            @if (Model.BookingsChangePct != 0)
+            {
+                <span class="dp-stat-delta @(Model.BookingsChangePct > 0 ? "up" : "down")"><strong>@(Model.BookingsChangePct > 0 ? "↑" : "↓") @Math.Abs(Model.BookingsChangePct)%</strong> vs @(Model.SelectedBookingYear - 1)</span>
+            }
+        </div>
+        <div style="position:relative;height:220px;"><canvas id="bookingsChart"></canvas></div>
+    </div>
+    <div class="dp-card">
+        <h4 class="dp-card-title"><i class="fa-solid fa-chart-pie"></i>Booking Status</h4>
+        <div style="display:flex;flex-direction:column;margin-top:14px;">
+            <a href="/PanditDashboard/Bookings?status=Pending" style="text-decoration:none;color:inherit;">
+                <div class="d-flex justify-content-between align-items-center" style="padding:12px 0;border-bottom:1px solid var(--border-c);">
+                    <span class="dp-badge dp-badge-w">Pending</span><span style="color:var(--text-1);font-weight:700;">@Model.PendingBookings</span>
+                </div>
+            </a>
+            <a href="/PanditDashboard/Bookings?status=Confirmed" style="text-decoration:none;color:inherit;">
+                <div class="d-flex justify-content-between align-items-center" style="padding:12px 0;border-bottom:1px solid var(--border-c);">
+                    <span class="dp-badge dp-badge-s">Confirmed</span><span style="color:var(--text-1);font-weight:700;">@Model.ConfirmedBookings</span>
+                </div>
+            </a>
+            <a href="/PanditDashboard/Bookings?status=Completed" style="text-decoration:none;color:inherit;">
+                <div class="d-flex justify-content-between align-items-center" style="padding:12px 0;border-bottom:1px solid var(--border-c);">
+                    <span class="dp-badge dp-badge-g">Completed</span><span style="color:var(--text-1);font-weight:700;">@Model.CompletedBookings</span>
+                </div>
+            </a>
+            <a href="/PanditDashboard/Bookings?status=Cancelled" style="text-decoration:none;color:inherit;">
+                <div class="d-flex justify-content-between align-items-center" style="padding:12px 0;border-bottom:1px solid var(--border-c);">
+                    <span class="dp-badge dp-badge-e">Cancelled</span><span style="color:var(--text-1);font-weight:700;">@Model.CancelledBookings</span>
+                </div>
+            </a>
+            <a href="/PanditDashboard/Bookings?status=Rejected" style="text-decoration:none;color:inherit;">
+                <div class="d-flex justify-content-between align-items-center" style="padding:12px 0;border-bottom:1px solid var(--border-c);">
+                    <span class="dp-badge dp-badge-n">Rejected</span><span style="color:var(--text-1);font-weight:700;">@Model.RejectedBookings</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="dp-grid-2">
+    <div class="dp-card">
+        <h4 class="dp-card-title"><i class="fa-regular fa-calendar-check"></i>Recent Bookings</h4>
+        @if (Model.RecentBookings.Count == 0)
+        {
+            <div class="dp-empty">
+                <div class="dp-empty-ic"><i class="fa-regular fa-calendar"></i></div>
+                <h3>No bookings yet</h3>
+                <p>Bookings assigned to you will appear here.</p>
+                <a href="/PanditDashboard/Bookings" class="dp-btn dp-btn-ghost dp-btn-sm">Go to Bookings</a>
+            </div>
+        }
+        else
+        {
+            <div style="overflow-x:auto;">
+                <table class="dp-table2">
+                    <thead>
+                        <tr><th>Service</th><th>Customer</th><th>Date</th><th class="text-end">Status</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model.RecentBookings)
+                        {
+                            <tr>
+                                <td>@(b.ReligiousService?.Name ?? "—")</td>
+                                <td>@(!string.IsNullOrEmpty(b.User?.FullName) ? b.User!.FullName : b.CustomerName)</td>
+                                <td>@b.BookingDate.ToString("MMM dd, yyyy")</td>
+                                <td class="text-end"><span class="dp-badge st-@b.Status.ToLower()">@b.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-3 text-center">
+                <a href="/PanditDashboard/Bookings" class="dp-btn dp-btn-primary dp-btn-sm">View All Bookings</a>
+            </div>
+        }
+    </div>
+    <div class="dp-card">
+        <h4 class="dp-card-title"><i class="fa-solid fa-ranking-star"></i>Review Ratings</h4>
+        @if (Model.ApprovedReviewCount == 0)
+        {
+            <div class="dp-empty" style="padding:36px 20px;">
+                <div class="dp-empty-ic"><i class="fa-solid fa-star"></i></div>
+                <h3>No reviews yet</h3>
+                <p>Ratings from your clients will appear here.</p>
+                <a href="/PanditDashboard/Reviews" class="dp-btn dp-btn-ghost dp-btn-sm">Go to Reviews</a>
+            </div>
+        }
+        else
+        {
+            <div style="display:flex;flex-direction:column;margin-top:10px;">
+                @for (var star = 5; star >= 1; star--)
+                {
+                    var count = Model.RatingDistribution[star - 1];
+                    var pct = Model.ApprovedReviewCount > 0 ? (count * 100.0 / Model.ApprovedReviewCount) : 0;
+                    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;">
+                        <span style="font-size:0.8rem;font-weight:600;color:var(--text-3);min-width:42px;">@star <i class="fa-solid fa-star" style="color:var(--gold-500);font-size:0.7rem;"></i></span>
+                        <div style="flex:1;background:var(--bg-surface-2);border-radius:999px;height:8px;overflow:hidden;">
+                            <div style="width:@pct.ToString("0")%;height:100%;background:var(--grad-gold);border-radius:999px;"></div>
+                        </div>
+                        <span style="font-size:0.78rem;font-weight:600;color:var(--text-2);min-width:24px;text-align:right;">@count</span>
+                    </div>
+                }
+            </div>
+            <div class="mt-3 d-flex gap-3" style="font-size:0.78rem;color:var(--text-2);">
+                <span><strong>@Model.ApprovedReviewCount</strong> approved</span>
+                @if (Model.UnrepliedReviewCount > 0)
+                {
+                    <span style="color:var(--warn);"><strong>@Model.UnrepliedReviewCount</strong> awaiting reply</span>
+                }
+                else
+                {
+                    <span><strong>0</strong> awaiting reply</span>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<div class="dp-grid-2 mt-4">
+    <div class="dp-card">
+        <h4 class="dp-card-title"><i class="fa-solid fa-list-check"></i>My Services</h4>
+        @if (matched.Count == 0)
+        {
+            <div class="dp-empty" style="padding:32px 20px;">
+                <div class="dp-empty-ic"><i class="fa-solid fa-bolt"></i></div>
+                <h3>No services added</h3>
+                <p>Add your first service so clients can book you.</p>
+                <a asp-action="ManageServices" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-plus"></i> Manage Services</a>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var s in matched)
+                {
+                    <span class="dp-badge dp-badge-g" style="font-size:0.82rem;padding:6px 12px;"><i class="fa-solid fa-check me-1"></i>@s.Name</span>
+                }
+            </div>
+            <div class="mt-3">
+                <a asp-action="ManageServices" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-pen"></i> Manage Services</a>
+            </div>
+        }
+    </div>
+    <div class="dp-card">
+        <h4 class="dp-card-title"><i class="fa-solid fa-circle-info"></i>Profile Info</h4>
+        <div style="display:flex;flex-direction:column;">
+            <div class="d-flex justify-content-between" style="padding:9px 0;border-bottom:1px solid var(--border-c);"><span style="color:var(--text-3);font-size:0.84rem;">Location</span><span style="color:var(--text-1);font-weight:600;font-size:0.88rem;">@p.Location</span></div>
+            @if (!string.IsNullOrEmpty(p.District)) { <div class="d-flex justify-content-between" style="padding:9px 0;border-bottom:1px solid var(--border-c);"><span style="color:var(--text-3);font-size:0.84rem;">District</span><span style="color:var(--text-1);font-weight:600;font-size:0.88rem;">@p.District</span></div> }
+            @if (!string.IsNullOrEmpty(p.Province)) { <div class="d-flex justify-content-between" style="padding:9px 0;border-bottom:1px solid var(--border-c);"><span style="color:var(--text-3);font-size:0.84rem;">Province</span><span style="color:var(--text-1);font-weight:600;font-size:0.88rem;">@p.Province</span></div> }
+            @if (!string.IsNullOrEmpty(p.Languages)) { <div class="d-flex justify-content-between" style="padding:9px 0;border-bottom:1px solid var(--border-c);"><span style="color:var(--text-3);font-size:0.84rem;">Languages</span><span style="color:var(--text-1);font-weight:600;font-size:0.88rem;">@p.Languages</span></div> }
+            @if (!string.IsNullOrEmpty(p.Specializations)) { <div class="d-flex justify-content-between" style="padding:9px 0;border-bottom:1px solid var(--border-c);"><span style="color:var(--text-3);font-size:0.84rem;">Specializations</span><span style="color:var(--text-1);font-weight:600;font-size:0.88rem;">@p.Specializations</span></div> }
+            <div class="d-flex justify-content-between" style="padding:9px 0;"><span style="color:var(--text-3);font-size:0.84rem;">Base Price</span><span style="color:var(--text-1);font-weight:600;font-size:0.88rem;">NPR @p.BasePrice.ToString("N0")</span></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        const labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.BookingsByMonth.Select(x => x.Label)));
+        const data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.BookingsByMonth.Select(x => x.Value)));
+        const prev = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.BookingsByMonthPrevYear.Select(x => x.Value)));
+        const selectedYear = @Model.SelectedBookingYear;
+
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const gridColor = 'rgba(120,100,90,' + (isDark ? '0.10' : '0.07') + ')';
+        const tickColor = isDark ? '#a8938d' : '#8a766d';
+        const maroon = isDark ? 'rgba(229,138,120,0.9)' : 'rgba(128,0,0,0.85)';
+        const maroonLight = isDark ? 'rgba(229,138,120,0.28)' : 'rgba(128,0,0,0.25)';
+
+        const ds = [{
+            label: selectedYear.toString(),
+            data: data,
+            backgroundColor: maroon,
+            borderRadius: 5,
+            barPercentage: 0.65,
+            categoryPercentage: 0.7
+        }];
+        if (prev.some(v => v > 0)) {
+            ds.push({ label: (selectedYear - 1).toString(), data: prev, backgroundColor: maroonLight, borderRadius: 5, barPercentage: 0.65, categoryPercentage: 0.7 });
+        }
+
+        new Chart(document.getElementById('bookingsChart'), {
+            type: 'bar',
+            data: { labels: labels, datasets: ds },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'top', labels: { boxWidth: 12, font: { size: 11, family: "'Poppins', sans-serif" }, color: tickColor } },
+                    tooltip: { mode: 'index', intersect: false, backgroundColor: isDark ? '#2a2028' : '#fff', titleColor: isDark ? '#f2e9e4' : '#2b2222', bodyColor: isDark ? '#d0c0ba' : '#55443f', borderColor: 'rgba(120,100,90,0.2)', borderWidth: 1 }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { size: 11, family: "'Poppins', sans-serif" }, color: tickColor } },
+                    y: { beginAtZero: true, grid: { color: gridColor }, ticks: { font: { size: 11 }, color: tickColor, stepSize: 1 } }
+                },
+                onClick: function (evt, elements) {
+                    if (elements.length > 0) {
+                        window.location.href = '/PanditDashboard/Bookings?status=&search=';
+                    }
+                }
+            }
+        });
+    })();
+</script>
+}

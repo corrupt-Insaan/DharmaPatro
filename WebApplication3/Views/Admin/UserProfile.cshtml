@@ -1,0 +1,63 @@
+@model DharmaPatro.ViewModels.UserDetailViewModel
+@{
+    ViewData["Title"] = "User Profile";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Users";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="card-title-dp mb-1"><i class="fa-solid fa-user"></i> User Profile</h2>
+    </div>
+    <a href="/Admin/Users" class="dp-btn dp-btn-ghost"><i class="fa-solid fa-arrow-left me-1"></i> Back to Users</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="content-card text-center">
+            @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+            {
+                <img src="@Model.ProfilePicture" alt="Profile Photo" class="mx-auto mb-3" style="width:100px;height:100px;border-radius:50%;object-fit:cover;display:block;" />
+            }
+            else
+            {
+                <div class="dp-avatar mx-auto mb-3" style="width:100px;height:100px;font-size:2rem;">@string.Concat(Model.FullName.Where(char.IsUpper).Take(2))</div>
+            }
+            <h4 style="font-family:var(--font-body);font-weight:700;color:var(--ink-900);">@Model.FullName</h4>
+            <span class="dp-badge dp-badge-s" style="font-size:0.75rem;margin-bottom:8px;">@Model.Email</span>
+            <div style="font-size:0.85rem;color:var(--ink-500);margin-top:6px;">
+                <div>Joined: @Model.CreatedAt.ToString("MMM dd, yyyy")</div>
+                @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                {
+                    <div><i class="fa-solid fa-phone me-1"></i> @Model.PhoneNumber</div>
+                }
+                @if (!string.IsNullOrEmpty(Model.Address))
+                {
+                    <div><i class="fa-solid fa-location-dot me-1"></i> @Model.Address</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="row g-3 mb-3">
+            <div class="col-4"><div class="dp-stat"><div class="dp-stat-ic tint-blue"><i class="fa-regular fa-calendar-check"></i></div><div><div class="dp-stat-num">@Model.TotalBookings</div><div class="dp-stat-label">Total Bookings</div></div></div></div>
+            <div class="col-4"><div class="dp-stat"><div class="dp-stat-ic tint-gold"><i class="fa-solid fa-star"></i></div><div><div class="dp-stat-num">@Model.TotalReviews</div><div class="dp-stat-label">Reviews</div></div></div></div>
+            <div class="col-4"><div class="dp-stat"><div class="dp-stat-ic tint-green"><i class="fa-solid fa-wallet"></i></div><div><div class="dp-stat-num">NPR @Model.TotalSpent.ToString("N0")</div><div class="dp-stat-label">Spent (Completed)</div></div></div></div>
+        </div>
+
+        <div class="content-card">
+            <h4 class="card-title-dp" style="font-size:1rem;">Roles</h4>
+            @if (Model.Roles.Count == 0)
+            {
+                <p class="text-muted mb-0">No roles assigned.</p>
+            }
+            else
+            {
+                @foreach (var role in Model.Roles)
+                {
+                    <span class="dp-badge dp-badge-s" style="font-size:0.75rem;margin-right:4px;">@role</span>
+                }
+            }
+        </div>
+    </div>
+</div>

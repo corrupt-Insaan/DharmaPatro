@@ -1,0 +1,55 @@
+@model DharmaPatro.Models.ApplicationUser
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    ViewData["Title"] = User.IsInRole("SuperAdmin") ? "Super Admin Profile" : "My Profile";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Profile";
+    var isSuperAdmin = User.IsInRole("SuperAdmin");
+}
+<div class="admin-toolbar">
+    <div>
+        <h2 class="card-title-dp mb-1"><i class="fa-solid fa-user-shield"></i> @(isSuperAdmin ? "Super Admin Profile" : "My Profile")</h2>
+        <p class="text-muted mb-0">Your account information and preferences.</p>
+    </div>
+</div>
+
+@if (TempData["ProfileSaved"] != null)
+{
+    <div class="alert alert-success" role="alert">Your profile has been updated.</div>
+}
+@if (TempData["PasswordChanged"] != null)
+{
+    <div class="alert alert-success" role="alert">Your password has been changed.</div>
+}
+
+<div class="content-card">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        @if (!string.IsNullOrEmpty(Model.ProfilePicture))
+        {
+            <img src="@Model.ProfilePicture" alt="Profile Picture" style="width:84px;height:84px;border-radius:50%;object-fit:cover;" />
+        }
+        else
+        {
+            <div class="dp-avatar" style="width:84px;height:84px;font-size:1.7rem;">@string.Concat((Model.FullName ?? "U").Split(' ').Select(x => x.FirstOrDefault()).Take(2))</div>
+        }
+        <div>
+            <h4 style="font-family:var(--font-heading);color:var(--maroon-800);font-weight:700;margin:0;">@Model.FullName</h4>
+            <div class="text-muted">@Model.Email</div>
+            <span class="dp-badge" style="background:var(--grad-gold);color:var(--maroon-900);border:none;">Profile</span>
+        </div>
+    </div>
+
+    <div class="info-list">
+        <div class="info-row"><span class="info-label">Email</span><span class="info-value">@Model.Email</span></div>
+        <div class="info-row"><span class="info-label">Phone</span><span class="info-value">@Model.PhoneNumber</span></div>
+        <div class="info-row"><span class="info-label">Address</span><span class="info-value">@(Model.Address ?? "—")</span></div>
+        <div class="info-row"><span class="info-label">Role</span><span class="info-value">@(isSuperAdmin ? "Super Admin" : "Admin")</span></div>
+        <div class="info-row"><span class="info-label">Member Since</span><span class="info-value">@Model.CreatedAt.ToString("MMMM dd, yyyy")</span></div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4 flex-wrap">
+        <a asp-action="EditProfile" class="dp-btn dp-btn-primary flex-fill text-center"><i class="fa-solid fa-user-pen"></i> Edit Profile</a>
+        <a asp-action="ChangePassword" class="dp-btn dp-btn-ghost flex-fill text-center"><i class="fa-solid fa-key"></i> Change Password</a>
+    </div>
+</div>

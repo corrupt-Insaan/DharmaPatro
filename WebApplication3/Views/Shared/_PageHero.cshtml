@@ -1,0 +1,36 @@
+@model dynamic
+@{
+    var title = (string)Model.Title;
+    var subtitle = (string?)Model.Subtitle;
+    var heroIcon = (string?)ViewData["HeroIcon"];
+    var crumbLabel = (string?)ViewData["HeroCrumb"];
+    var crumbHref = (string?)ViewData["HeroCrumbHref"] ?? "/";
+}
+<section class="page-hero">
+    <div class="container-dp">
+        @if (!string.IsNullOrEmpty(crumbLabel))
+        {
+            <div class="hero-crumb">
+                <a asp-controller="Home" asp-action="Index"><i class="fa-solid fa-house"></i></a>
+                <i class="fa-solid fa-chevron-right"></i>
+                @if (!string.IsNullOrEmpty(crumbHref) && crumbHref != "/")
+                {
+                    <a href="@crumbHref">@crumbLabel</a>
+                }
+                else
+                {
+                    <span>@crumbLabel</span>
+                }
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(heroIcon))
+        {
+            <div class="hero-icon" aria-hidden="true"><i class="@heroIcon"></i></div>
+        }
+        <h1>@title</h1>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <p>@subtitle</p>
+        }
+    </div>
+</section>

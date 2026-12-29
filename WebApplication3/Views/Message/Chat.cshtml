@@ -1,0 +1,62 @@
+@model DharmaPatro.Models.Conversation
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Conversation";
+    ViewData["HeroIcon"] = "fa-regular fa-comments";
+    ViewData["HeroCrumb"] = "Messages";
+    ViewData["HeroCrumbHref"] = "/Message";
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var otherName = Model.Pandit?.FullName ?? Model.User?.FullName ?? Model.User?.Email ?? "Contact";
+}
+@await Html.PartialAsync("_PageHero", new { Title = otherName, Subtitle = Model.Title })
+
+<div class="container-dp section-pad">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="content-card">
+                @if (Model.Pandit != null)
+                {
+                    <div class="d-flex align-items-center gap-3 mb-3 pb-3" style="border-bottom:1px dashed var(--cream-200);">
+                        <div class="dp-avatar" style="width:46px;height:46px;font-family:var(--font-heading);">@string.Concat(otherName.Split(' ').Select(x => x.FirstOrDefault()).Take(2))</div>
+                        <div>
+                            <div style="font-weight:700;color:var(--ink-900);">@otherName</div>
+                            <span class="dp-badge-g dp-badge"><i class="fa-solid fa-user-tie"></i> Pandit</span>
+                            <a asp-controller="Pandit" asp-action="Details" asp-route-id="@Model.PanditId" class="btn-dp-outline btn-sm ms-2"><i class="fa-solid fa-arrow-up-right-from-square"></i> Profile</a>
+                        </div>
+                    </div>
+                }
+                <div style="max-height:420px;overflow-y:auto;" id="msgBox">
+                    @if (Model.Messages != null && Model.Messages.Count > 0)
+                    {
+                        foreach (var m in Model.Messages.OrderBy(x => x.CreatedAt))
+                        {
+                            var mine = m.SenderUserId == userId;
+                            <div class="mb-3 d-flex @(mine ? "justify-content-end" : "justify-content-start")">
+                                <div style="max-width:75%;padding:10px 14px;border-radius:14px;background:@(mine ? "var(--grad-maroon)" : "#f1ebe0");color:@(mine ? "#fff" : "var(--ink-900)");">
+                                    <div>@m.Body</div>
+                                    <div class="notif-time" style="font-size:0.7rem;@(mine ? "color:rgba(255,255,255,0.75);" : "")">@m.CreatedAt.ToString("MMM dd, hh:mm tt") @(m.IsRead && !mine ? "• read" : "")</div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="dp-empty">
+                            <div class="dp-empty-ic"><i class="fa-regular fa-comment-dots"></i></div>
+                            <h3>No messages yet</h3>
+                            <p>Say hello to start the conversation.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="content-card mt-3">
+                <form asp-action="Send" method="post" asp-antiforgery="true" class="d-flex gap-2">
+                    <input type="hidden" name="conversationId" value="@Model.Id" />
+                    <input name="body" class="dp-input" placeholder="Type a message…" required />
+                    <button type="submit" class="btn-dp-primary"><i class="fa-solid fa-paper-plane"></i> Send</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

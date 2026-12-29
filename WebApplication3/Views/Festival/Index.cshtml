@@ -1,0 +1,71 @@
+@model List<DharmaPatro.Models.Festival>
+@{
+    ViewData["Title"] = "Festivals";
+    ViewData["HeroIcon"] = "fa-solid fa-kaaba";
+    ViewData["HeroCrumb"] = "Festivals";
+    var categories = (List<DharmaPatro.Models.FestivalCategory>?)ViewBag.Categories ?? new();
+    var selected = (int?)ViewBag.SelectedCategory;
+    var search = (string?)ViewBag.Search;
+    var coverStyles = new[] {
+        "background:linear-gradient(135deg,#7c1d1d,#c96f3a);",
+        "background:linear-gradient(135deg,#6b1a1a,#d99a1c);",
+        "background:linear-gradient(135deg,#8f2626,#e89a52);",
+        "background:linear-gradient(135deg,#4a0f0f,#b5451d);"
+    };
+}
+@await Html.PartialAsync("_PageHero", new { Title = "Festivals", Subtitle = "Discover the rich festivals and cultural celebrations of Nepal." })
+
+<div class="container-dp section-pad">
+    <div class="content-card filter-bar-card">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-0">
+            <div>
+                <a class="filter-chip @(selected == null ? "active" : "")" asp-action="Index" asp-route-category="" asp-route-search="@search">All</a>
+                @foreach (var c in categories)
+                {
+                    <a class="filter-chip @(selected == c.Id ? "active" : "")" asp-action="Index" asp-route-category="@c.Id" asp-route-search="@search">@c.Name</a>
+                }
+            </div>
+            <form method="get" class="d-flex gap-2 filter-toolbar">
+                <input name="search" value="@search" class="dp-input" placeholder="Search festivals..." style="width:240px;max-width:100%;" />
+                <button class="btn-dp-primary btn-sm" type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new {
+            Title = "No festivals found",
+            Deva = "ज",
+            Message = string.IsNullOrEmpty(search) && selected == null
+                ? "There are no festivals recorded yet. Check back soon or browse the calendar."
+                : "Try adjusting your search or category filter.",
+            CtaText = "Clear filters",
+            CtaHref = Url.Action("Index"),
+            CtaIcon = "fa-solid fa-rotate-left"
+        })" />
+    }
+    else
+    {
+        <div class="item-grid">
+            @foreach (var f in Model)
+            {
+                var idx = Model.IndexOf(f);
+                <a asp-action="Details" asp-route-id="@f.Id" class="item-card" style="text-decoration:none;color:inherit;">
+                    <div class="item-cover" style="@(coverStyles[idx % coverStyles.Length])">
+                        <span>@(string.IsNullOrEmpty(f.NepaliName) ? "ॐ" : f.NepaliName.Substring(0, Math.Max(1, 1)))</span>
+                    </div>
+                    <div class="item-body">
+                        @if (!string.IsNullOrEmpty(f.DateText)) { <div class="item-date"><i class="fa-regular fa-calendar me-1"></i>@f.DateText</div> }
+                        <h3>@f.Name</h3>
+                        <div class="item-cat mb-2">@f.Category?.Name</div>
+                        <p>@(f.Description != null && f.Description.Length > 90 ? f.Description.Substring(0, 90) + "..." : f.Description)</p>
+                        <div class="item-footer">
+                            <span class="btn-dp-gold btn-sm">Read More</span>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,56 @@
+<Slide style={{ width: 1280, height: 720, backgroundColor: '#FFFFFF', position: 'relative', padding: 0, fontFamily: 'Calibri' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, backgroundColor: '#E00000' }} />
+    <Image src="assets/watermark_bust.png" style={{ position: 'absolute', top: 150, left: 415, width: 450, opacity: 0.28 }} />
+
+    <Box style={{ position: 'absolute', top: 56, left: 0, width: 1280, height: 588, padding: '30px 64px 0 64px', display: 'flex', flexDirection: 'column' }}>
+        <Box style={{ height: 56, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 6, height: 36, backgroundColor: '#E00000' }} />
+                <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#E00000' }}>Project — the problem</Text>
+            </Box>
+            <Text style={{ fontSize: 13, color: '#5F5F5F' }}>07 / 14</Text>
+        </Box>
+
+        <Box style={{ height: 482, display: 'flex', flexDirection: 'row', gap: 32 }}>
+            <Box style={{ width: 560, display: 'flex', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' }}>DharmaPatro</Text>
+                <Text style={{ fontSize: 14, color: '#5F5F5F', marginTop: 6, lineHeight: 1.5 }}>
+                    A Nepali religious services, festival and pandit-booking web platform.
+                </Text>
+
+                <Box style={{ marginTop: 22, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <Box style={{ height: 112, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '16px 22px', borderLeft: '4px solid #E00000' }}>
+                        <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#E00000' }}>1 · Calendrical information is scattered</Text>
+                        <Text style={{ fontSize: 14, color: '#1A1A1A', marginTop: 8, lineHeight: 1.5 }}>
+                            Bikram Sambat dates, tithi, nakshatra and auspicious timings live in printed patro and unrelated digital calendars.
+                        </Text>
+                    </Box>
+                    <Box style={{ height: 112, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '16px 22px', borderLeft: '4px solid #E00000' }}>
+                        <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#E00000' }}>2 · Ritual knowledge is recorded inconsistently</Text>
+                        <Text style={{ fontSize: 14, color: '#1A1A1A', marginTop: 8, lineHeight: 1.5 }}>
+                            Procedures for puja and vrata, the required samagri and the accompanying mantras are passed on orally or written down unevenly.
+                        </Text>
+                    </Box>
+                    <Box style={{ height: 112, backgroundColor: '#F7F4F2', borderRadius: 8, padding: '16px 22px', borderLeft: '4px solid #E00000' }}>
+                        <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#E00000' }}>3 · Finding a pandit depends on contacts</Text>
+                        <Text style={{ fontSize: 14, color: '#1A1A1A', marginTop: 8, lineHeight: 1.5 }}>
+                            There is no reliable way to compare a pandit's experience, specialisation or price before making contact.
+                        </Text>
+                    </Box>
+                </Box>
+            </Box>
+
+            <Box style={{ width: 560, display: 'flex', flexDirection: 'column' }}>
+                <Image src="assets/shot_home.png" style={{ width: 560, height: 315, borderRadius: 8, border: '1px solid #E6E2DF' }} />
+                <Text style={{ fontSize: 12, color: '#5F5F5F', marginTop: 10 }}>
+                    The finished platform: one place for the calendar, ritual guidance and pandit discovery.
+                </Text>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 644, left: 0, width: 1280, height: 76, borderTop: '2px solid #E00000', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '0 64px' }}>
+        <Image src="assets/lincoln_logo.png" style={{ height: 46, width: 176 }} />
+        <Image src="assets/texas_logo.png" style={{ height: 46, width: 132 }} />
+    </Box>
+</Slide>

@@ -1,0 +1,16 @@
+@model List<DharmaPatro.Models.Festival>
+
+@{
+    var upcoming = Model.Where(f => f.FestivalDate == null || f.FestivalDate.Value.Date >= DateTime.Today)
+                        .OrderBy(f => f.FestivalDate)
+                        .FirstOrDefault()
+                ?? Model.FirstOrDefault();
+}
+@if (upcoming != null)
+{
+    <text>@upcoming.Name</text>
+}
+else
+{
+    <text>Nirjala Ekadashi</text>
+}

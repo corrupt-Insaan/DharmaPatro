@@ -1,0 +1,230 @@
+@model List<DharmaPatro.Models.Pandit>
+@using System.Security.Claims
+@using DharmaPatro.Models
+@{
+    ViewData["Title"] = "Pandits";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Pandits";
+    var isSuperAdmin = User.IsInRole("SuperAdmin");
+    var pendingPandits = Model.Where(p => !p.IsApproved).ToList();
+    var approvedPandits = Model.Where(p => p.IsApproved).ToList();
+    var locations = ViewBag.Locations as List<string> ?? new List<string>();
+    var services = ViewBag.Services as List<ReligiousService> ?? new List<ReligiousService>();
+    var selectedLocation = ViewData["SelectedLocation"] as string;
+    var selectedServiceId = ViewData["SelectedServiceId"] as int?;
+    var selectedSearch = ViewData["SelectedSearch"] as string ?? "";
+    var activeTab = Context.Request.Query["tab"].FirstOrDefault() ?? "pending";
+    if (activeTab != "approved") activeTab = "pending";
+}
+
+@if (TempData["RoleSuccess"] != null)
+{
+    <div class="alert alert-success py-2" role="alert">@TempData["RoleSuccess"]</div>
+}
+
+<h2 class="card-title-dp"><i class="fa-solid fa-user-tie"></i> Pandits</h2>
+
+<div class="dp-tabs mb-3">
+    @{
+        var pendingCount = pendingPandits.Count;
+        var approvedCount = approvedPandits.Count;
+    }
+    <a href="/Admin/Pandits?tab=pending" class="dp-tab @(activeTab == "pending" ? "active" : "")">
+        <i class="fa-solid fa-clock me-1"></i> Pending <span class="dp-badge dp-badge-n ms-1">@pendingCount</span>
+    </a>
+    <a href="/Admin/Pandits?tab=approved" class="dp-tab @(activeTab == "approved" ? "active" : "")">
+        <i class="fa-solid fa-circle-check me-1"></i> Approved <span class="dp-badge dp-badge-n ms-1">@approvedCount</span>
+    </a>
+</div>
+
+@if (activeTab == "pending")
+{
+    <div class="content-card mb-3">
+        <form method="get" asp-action="Pandits" class="d-flex flex-wrap gap-2 align-items-end">
+            <input type="hidden" name="tab" value="pending" />
+            <div class="dp-field">
+                <label>Search</label>
+                <input name="search" value="@selectedSearch" class="dp-input" style="width:200px;" placeholder="Search by name..." />
+            </div>
+            <div class="dp-field">
+                <label>Location</label>
+                <select name="location" class="dp-select" style="width:180px;">
+                    <option value="">All Locations</option>
+                    @foreach (var loc in locations)
+                    {
+                        <option value="@loc" selected="@(loc == selectedLocation)">@loc</option>
+                    }
+                </select>
+            </div>
+            <div class="dp-field">
+                <label>Service</label>
+                <select name="serviceId" class="dp-select" style="width:180px;">
+                    <option value="">All Services</option>
+                    @foreach (var s in services)
+                    {
+                        <option value="@s.Id" selected="@(s.Id == selectedServiceId)">@s.Name</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
+            @if (!string.IsNullOrEmpty(selectedLocation) || selectedServiceId.HasValue || !string.IsNullOrEmpty(selectedSearch))
+            {
+                <a href="/Admin/Pandits?tab=pending" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-xmark me-1"></i>Clear</a>
+            }
+        </form>
+    </div>
+
+    if (pendingPandits.Count == 0)
+    {
+        <div class="content-card">
+            <div class="dp-empty">
+                <div class="dp-empty-ic"><i class="fa-solid fa-circle-check"></i></div>
+                <h3>All Caught Up</h3>
+                <p>No pending requests. All pandits have been reviewed.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="content-card" style="border-left:4px solid #f59e0b;">
+            <h4 class="card-title-dp" style="font-size:1rem;color:#b45309;"><i class="fa-solid fa-clock me-1"></i> Pending Requests (@pendingPandits.Count)</h4>
+            <div class="table-responsive">
+            <table class="dp-table2">
+                <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var p in pendingPandits)
+                    {
+                        <tr style="background:#fffbeb;">
+                            <td>
+                                <a href="/Pandit/Details/@p.Id" style="text-decoration:none;color:var(--maroon-700);font-weight:600;" title="View profile">@p.FullName</a>
+                            </td>
+                            <td>@p.Email</td>
+                            <td>@p.Phone</td>
+                            <td>@p.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td class="text-end">
+                                <div class="d-flex gap-1 justify-content-end">
+                                    <a href="/Pandit/Details/@p.Id" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-eye me-1"></i>View Profile</a>
+                                    <form asp-action="ApprovePandit" method="post" asp-antiforgery="true">
+                                        <input type="hidden" name="id" value="@p.Id" />
+                                        <button type="submit" class="dp-btn dp-btn-primary dp-btn-sm" onclick="return confirm('Approve @(p.FullName)?');"><i class="fa-solid fa-check me-1"></i>Approve</button>
+                                    </form>
+                                    <form asp-action="RejectPandit" method="post" asp-antiforgery="true">
+                                        <input type="hidden" name="id" value="@p.Id" />
+                                        <button type="submit" class="dp-btn dp-btn-danger dp-btn-sm" onclick="return confirm('Reject @(p.FullName)?');"><i class="fa-solid fa-xmark me-1"></i>Reject</button>
+                                    </form>
+                                    <form asp-action="MessagePandit" method="post" asp-antiforgery="true">
+                                        <input type="hidden" name="panditId" value="@p.Id" />
+                                        <button type="submit" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-envelope me-1"></i>Message</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="content-card mb-3">
+        <form method="get" asp-action="Pandits" class="d-flex flex-wrap gap-2 align-items-end">
+            <input type="hidden" name="tab" value="approved" />
+            <div class="dp-field">
+                <label>Search</label>
+                <input name="search" value="@selectedSearch" class="dp-input" style="width:200px;" placeholder="Search by name..." />
+            </div>
+            <div class="dp-field">
+                <label>Location</label>
+                <select name="location" class="dp-select" style="width:180px;">
+                    <option value="">All Locations</option>
+                    @foreach (var loc in locations)
+                    {
+                        <option value="@loc" selected="@(loc == selectedLocation)">@loc</option>
+                    }
+                </select>
+            </div>
+            <div class="dp-field">
+                <label>Service</label>
+                <select name="serviceId" class="dp-select" style="width:180px;">
+                    <option value="">All Services</option>
+                    @foreach (var s in services)
+                    {
+                        <option value="@s.Id" selected="@(s.Id == selectedServiceId)">@s.Name</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-magnifying-glass me-1"></i>Search</button>
+            @if (!string.IsNullOrEmpty(selectedLocation) || selectedServiceId.HasValue || !string.IsNullOrEmpty(selectedSearch))
+            {
+                <a href="/Admin/Pandits?tab=approved" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-xmark me-1"></i>Clear</a>
+            }
+        </form>
+    </div>
+
+    <div class="content-card">
+        <h4 class="card-title-dp" style="font-size:1rem;">Approved Pandits (@approvedPandits.Count)</h4>
+        @if (approvedPandits.Count == 0)
+        {
+            <div class="dp-empty">
+                <div class="dp-empty-ic"><i class="fa-solid fa-circle-info"></i></div>
+                <h3>No Approved Pandits</h3>
+                <p>No approved pandits yet.</p>
+            </div>
+        }
+        else
+        {
+        <div class="table-responsive">
+        <table class="dp-table2">
+            <thead><tr><th>Name</th><th>Location</th><th>Experience</th><th>Rating</th><th>Verified</th><th>Available</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var p in approvedPandits)
+                {
+                    <tr>
+                        <td>
+                            <a href="/Pandit/Details/@p.Id" style="text-decoration:none;color:var(--maroon-700);font-weight:600;" title="View profile">@p.FullName</a>
+                        </td>
+                        <td>@p.Location</td>
+                        <td>@p.ExperienceYears yrs</td>
+                        <td>@p.Rating.ToString("0.0")</td>
+                        <td>
+                            @if (p.IsVerified)
+                            {
+                                <span class="dp-badge dp-badge-g" style="font-size:0.75rem;"><i class="fa-solid fa-circle-check"></i> Verified</span>
+                            }
+                            else
+                            {
+                                <span class="dp-badge dp-badge-n" style="font-size:0.75rem;">Unverified</span>
+                            }
+                        </td>
+                        <td>@(p.IsAvailable ? "Yes" : "No")</td>
+                        <td class="text-end">
+                            <div class="d-flex gap-1 justify-content-end">
+                                <a href="/Pandit/Details/@p.Id" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-eye me-1"></i>Profile</a>
+                                <form asp-action="ToggleVerify" method="post" asp-antiforgery="true">
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <button class="dp-btn @(p.IsVerified ? "dp-btn-danger" : "dp-btn-primary") dp-btn-sm">@(p.IsVerified ? "Unverify" : "Verify")</button>
+                                </form>
+                                <form asp-action="ToggleAvailable" method="post" asp-antiforgery="true">
+                                    <input type="hidden" name="id" value="@p.Id" />
+                                    <button class="dp-btn dp-btn-ghost dp-btn-sm">@(p.IsAvailable ? "Unavailable" : "Available")</button>
+                                </form>
+                            <form asp-action="MessagePandit" method="post" asp-antiforgery="true">
+                                <input type="hidden" name="panditId" value="@p.Id" />
+                                <button type="submit" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-envelope me-1"></i>Message</button>
+                            </form>
+                            <form asp-action="DeletePandit" method="post" asp-antiforgery="true">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="dp-btn dp-btn-danger dp-btn-sm" onclick="return confirm('Delete pandit @(p.FullName)? This cannot be undone.');"><i class="fa-solid fa-trash me-1"></i>Delete</button>
+                            </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        </div>
+        }
+    </div>
+}

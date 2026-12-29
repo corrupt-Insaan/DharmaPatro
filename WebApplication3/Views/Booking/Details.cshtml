@@ -1,0 +1,135 @@
+@model DharmaPatro.Models.Booking
+@using System.Security.Claims
+@using DharmaPatro.Models
+@{
+    ViewData["Title"] = "Booking Details";
+    ViewData["HeroIcon"] = "fa-solid fa-sheet-plastic";
+    ViewData["HeroCrumb"] = "My Bookings";
+    var isAdmin = User.IsInRole("SuperAdmin") || User.IsInRole("Admin");
+    var isPandit = User.IsInRole("Pandit");
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isOwner = userId == Model.UserId;
+    ViewData["HeroCrumbHref"] = isOwner ? "/Account/MyBookings" : (isAdmin || isPandit ? "/PanditDashboard/Bookings" : "/Account/MyBookings");
+    var isActive = Model.Status == BookingStatus.Pending || Model.Status == BookingStatus.Confirmed;
+}
+@await Html.PartialAsync("_PageHero", new { Title = $"Booking #{Model.Id}", Subtitle = Model.Status })
+
+<div class="container-dp section-pad">
+    @if (TempData["BookingCreated"] != null)
+    {
+        <div style="display:flex;align-items:center;gap:12px;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:16px 18px;margin-bottom:18px;">
+            <i class="fa-solid fa-circle-check" style="font-size:1.4rem;"></i>
+            <div style="flex:1;">
+                <div style="font-weight:700;font-size:0.95rem;">Booking Submitted Successfully</div>
+                <div style="font-size:0.84rem;opacity:0.9;">The pandit will review your request and confirm the booking shortly.</div>
+            </div>
+        </div>
+    }
+    @if (TempData["BookingCancelled"] != null)
+    {
+        <div style="display:flex;align-items:center;gap:12px;background:var(--err-bg);color:var(--err);border-radius:12px;padding:16px 18px;margin-bottom:18px;">
+            <i class="fa-solid fa-circle-exclamation" style="font-size:1.4rem;"></i>
+            <div style="flex:1;">
+                <div style="font-weight:700;font-size:0.95rem;">Booking Cancelled</div>
+                <div style="font-size:0.84rem;opacity:0.9;">This booking has been cancelled.</div>
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="dp-card">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h4 class="dp-card-title" style="margin:0;"><i class="fa-solid fa-sheet-plastic"></i>Booking Summary</h4>
+                    <span class="dp-badge st-@Model.Status.ToLower()">@Model.Status</span>
+                </div>
+                @if (isActive)
+                {
+                    <div style="display:flex;align-items:center;gap:0;margin:8px 0 18px;">
+                        <div style="flex:1;text-align:center;">
+                            <div style="width:34px;height:34px;margin:0 auto;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;font-size:0.85rem;"><i class="fa-solid fa-circle-check"></i></div>
+                            <div style="font-size:0.76rem;margin-top:6px;color:var(--text-3);">Submitted</div>
+                        </div>
+                        <div style="flex:1;height:2px;background:var(--border-strong);border-radius:2px;"></div>
+                        <div style="flex:1;text-align:center;">
+                            <div style="width:34px;height:34px;margin:0 auto;border-radius:50%;@(Model.Status == BookingStatus.Confirmed ? "background:var(--ok-bg);color:var(--ok);" : "background:var(--warn-bg);color:var(--warn);") display:grid;place-items:center;font-size:0.85rem;"><i class="fa-solid fa-circle-check"></i></div>
+                            <div style="font-size:0.76rem;margin-top:6px;color:var(--text-3);">Confirmed</div>
+                        </div>
+                        <div style="flex:1;height:2px;background:var(--border-strong);border-radius:2px;"></div>
+                        <div style="flex:1;text-align:center;">
+                            <div style="width:34px;height:34px;margin:0 auto;border-radius:50%;background:var(--bg-surface-2);color:var(--text-3);display:grid;place-items:center;font-size:0.85rem;"><i class="fa-solid fa-flag-checkered"></i></div>
+                            <div style="font-size:0.76rem;margin-top:6px;color:var(--text-3);">Completed</div>
+                        </div>
+                    </div>
+                }
+                @if (Model.Status == BookingStatus.Completed)
+                {
+                    <div style="display:flex;align-items:center;gap:12px;background:var(--ok-bg);color:var(--ok);border-radius:12px;padding:14px 16px;margin-bottom:16px;">
+                        <i class="fa-solid fa-circle-check" style="font-size:1.3rem;"></i>
+                        <div style="flex:1;font-size:0.88rem;">This puja was completed. Thank you for using DharmaPatro!</div>
+                    </div>
+                }
+                @if (Model.Status == BookingStatus.Cancelled || Model.Status == BookingStatus.Rejected)
+                {
+                    <div style="display:flex;align-items:center;gap:12px;background:var(--err-bg);color:var(--err);border-radius:12px;padding:14px 16px;margin-bottom:16px;">
+                        <i class="fa-solid fa-circle-exclamation" style="font-size:1.3rem;"></i>
+                        <div style="flex:1;font-size:0.88rem;">This booking was @Model.Status.ToLower(). No further action is required.</div>
+                    </div>
+                }
+                <div class="info-list">
+                    <div class="info-row"><span class="info-label">Service</span><span class="info-value">@(Model.ReligiousService?.Name ?? "General Puja")</span></div>
+                    <div class="info-row"><span class="info-label">Pandit</span><span class="info-value">@Model.Pandit?.FullName</span></div>
+                    <div class="info-row"><span class="info-label">Customer</span><span class="info-value">@Model.CustomerName</span></div>
+                    <div class="info-row"><span class="info-label">Phone</span><span class="info-value">@Model.Phone</span></div>
+                    @if (!string.IsNullOrEmpty(Model.Address)) { <div class="info-row"><span class="info-label">Address</span><span class="info-value">@Model.Address</span></div> }
+                    <div class="info-row"><span class="info-label">Date</span><span class="info-value">@Model.BookingDate.ToString("MMMM dd, yyyy")</span></div>
+                    <div class="info-row"><span class="info-label">Time</span><span class="info-value">@((new DateTime(1,1,1) + Model.BookingTime).ToString("hh:mm tt"))</span></div>
+                    @if (!string.IsNullOrEmpty(Model.Notes)) { <div class="info-row"><span class="info-label">Notes</span><span class="info-value">@Model.Notes</span></div> }
+                    <div class="info-row"><span class="info-label">Requested On</span><span class="info-value">@Model.CreatedAt.ToString("MMMM dd, yyyy")</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="dp-card">
+                <h4 class="dp-card-title"><i class="fa-solid fa-bolt"></i>Actions</h4>
+                @if (isAdmin || isPandit)
+                {
+                    <form asp-action="UpdateStatus" method="post" asp-antiforgery="true">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <div style="margin-bottom:12px;">
+                            <div class="dp-field"><label>Update Status</label></div>
+                            <select name="status" class="dp-select">
+                                @foreach (var s in BookingStatus.All)
+                                {
+                                    <option value="@s" selected="@(s == Model.Status)">@s</option>
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="dp-btn dp-btn-primary w-100"><i class="fa-solid fa-rotate"></i> Update Status</button>
+                    </form>
+                }
+                else if (isOwner)
+                {
+                    <p class="mb-3" style="color:var(--text-3);font-size:0.88rem;">Your booking has been submitted. The pandit will confirm your request soon.</p>
+                    @if (isActive)
+                    {
+                        <form asp-action="Cancel" method="post" asp-antiforgery="true">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="dp-btn dp-btn-danger w-100" onclick="return confirm('Cancel this booking?');"><i class="fa-solid fa-xmark"></i> Cancel Booking</button>
+                        </form>
+                    }
+                }
+                <div class="d-flex gap-2 mt-3">
+                    <a asp-action="MyBookings" asp-controller="Account" class="dp-btn dp-btn-ghost dp-btn-sm flex-fill"><i class="fa-regular fa-calendar-check"></i> My Bookings</a>
+                    <a asp-action="Index" asp-controller="Pandit" class="dp-btn dp-btn-ghost dp-btn-sm flex-fill"><i class="fa-solid fa-user-tie"></i> Find Pandit</a>
+                </div>
+            </div>
+
+            <div class="dp-card">
+                <h4 class="dp-card-title"><i class="fa-solid fa-circle-question"></i>Need Help?</h4>
+                <p style="color:var(--text-3);font-size:0.86rem;margin:0;">Call our support at <strong style="color:var(--text-1);">+977 1 1234567</strong> for booking assistance.</p>
+            </div>
+        </div>
+    </div>
+</div>

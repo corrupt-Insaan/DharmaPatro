@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+out/
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Agent workspace data (local only)
+.workbuddy-ai/
+
+# Logs / stray command output
+*.log
+Invoke-WebRequest
+
+# OS
+Thumbs.db
+.DS_Store

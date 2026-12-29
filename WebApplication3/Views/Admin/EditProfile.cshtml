@@ -1,0 +1,93 @@
+@model DharmaPatro.ViewModels.EditProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Profile";
+}
+<div class="admin-toolbar">
+    <div>
+        <h2 class="card-title-dp mb-1"><i class="fa-solid fa-user-pen"></i> Edit Profile</h2>
+        <p class="text-muted mb-0">Update your personal information.</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="content-card">
+            <form asp-action="EditProfile" method="post" asp-antiforgery="true" enctype="multipart/form-data">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="ExistingProfilePicture" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+
+                <div class="dp-field mb-3 text-center">
+                    <label class="form-label">Profile Picture</label>
+                    <div class="d-flex flex-column align-items-center gap-2">
+                        @if (!string.IsNullOrEmpty(Model.ExistingProfilePicture))
+                        {
+                            <img id="profilePreview" src="@Model.ExistingProfilePicture" alt="Current Profile Picture" style="width:100px;height:100px;border-radius:50%;object-fit:cover;" />
+                        }
+                        else
+                        {
+                            <div id="profilePreviewPlaceholder" class="dp-avatar" style="width:100px;height:100px;font-size:1.8rem;">@string.Concat((Model.FullName ?? "U").Split(' ').Select(x => x.FirstOrDefault()).Take(2))</div>
+                        }
+                        <input asp-for="ProfilePictureFile" type="file" class="dp-input" accept="image/*" onchange="previewImage(this)" style="max-width:300px;" />
+                        <span asp-validation-for="ProfilePictureFile" class="dp-error"></span>
+                        <small class="text-muted">JPG, PNG, GIF, or WebP. Max 5MB.</small>
+                    </div>
+                </div>
+
+                <div class="dp-field mb-3">
+                    <label asp-for="FullName">Full Name <span class="req">*</span></label>
+                    <input asp-for="FullName" class="dp-input" />
+                    <span asp-validation-for="FullName" class="dp-error"></span>
+                </div>
+                <div class="dp-field mb-3">
+                    <label asp-for="PhoneNumber">Phone</label>
+                    <input asp-for="PhoneNumber" class="dp-input" />
+                    <span asp-validation-for="PhoneNumber" class="dp-error"></span>
+                </div>
+                <div class="dp-field mb-3">
+                    <label asp-for="Address">Address</label>
+                    <input asp-for="Address" class="dp-input" />
+                    <span asp-validation-for="Address" class="dp-error"></span>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a asp-action="Profile" class="dp-btn dp-btn-ghost">Cancel</a>
+                    <button type="submit" class="dp-btn dp-btn-primary"><i class="fa-solid fa-save"></i> Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                if (input.files[0].size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB.');
+                    input.value = '';
+                    return;
+                }
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var existing = document.getElementById('profilePreview');
+                    var placeholder = document.getElementById('profilePreviewPlaceholder');
+                    if (existing) {
+                        existing.src = e.target.result;
+                    } else if (placeholder) {
+                        var img = document.createElement('img');
+                        img.id = 'profilePreview';
+                        img.src = e.target.result;
+                        img.alt = 'Profile Preview';
+                        img.style.cssText = 'width:100px;height:100px;border-radius:50%;object-fit:cover;';
+                        placeholder.replaceWith(img);
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

@@ -1,0 +1,230 @@
+@model DharmaPatro.ViewModels.SearchResultsViewModel
+@{
+    ViewData["Title"] = "Search";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Search";
+}
+
+<style>
+    .dp-result-group + .dp-result-group { margin-top: 34px; }
+    .dp-result-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border-c); background: var(--bg-elevated); text-decoration: none; color: var(--text-1); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .dp-result-row:hover { transform: translateY(-1px); border-color: var(--border-strong); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06); color: var(--text-1); }
+    .dp-result-ic { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex: none; color: var(--text-3); background: var(--bg-surface-2); border: 1px solid var(--border-c); }
+    .dp-result-main { flex: 1; min-width: 0; }
+    .dp-result-title { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dp-result-sub { font-size: 12.5px; color: var(--text-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dp-result-meta { flex: none; font-size: 12px; color: var(--text-3); }
+    .dp-result-meta .fa-solid, .dp-result-meta .fa-regular { margin-right: 5px; }
+</style>
+
+<div class="dp-page-head">
+    <h1 class="dp-page-title">Search</h1>
+    <p class="dp-page-sub">@(string.IsNullOrEmpty(Model.Query) ? "Search across DharmaPatro" : $"Results for &ldquo;{Model.Query}&rdquo;")</p>
+</div>
+
+<form method="get" asp-controller="Search" asp-action="Index" role="search" class="d-flex gap-2 mb-4" style="max-width:560px">
+    <div class="dp-field flex-grow-1" style="margin-bottom:0">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" name="q" value="@Model.Query" placeholder="Search users, pandits, bookings, content..." aria-label="Search" class="dp-input" autofocus autocomplete="off" />
+    </div>
+    <button type="submit" class="dp-btn dp-btn-primary dp-btn-sm">Search</button>
+</form>
+
+@if (string.IsNullOrEmpty(Model.Query))
+{
+    <div class="content-card">
+        <div class="dp-empty">
+            <div class="dp-empty-ic"><i class="fa-solid fa-magnifying-glass"></i></div>
+            <h3>Search everything</h3>
+            <p>Type a name, email, phone, booking number, festival, mantra or puja guide above to find it quickly.</p>
+        </div>
+    </div>
+    return;
+}
+
+@{
+    var anyResults = Model.Users.Count > 0 || Model.Pandits.Count > 0 || Model.Bookings.Count > 0
+        || Model.Conversations.Count > 0 || Model.ContactMessages.Count > 0
+        || Model.Festivals.Count > 0 || Model.Pujas.Count > 0 || Model.Mantras.Count > 0;
+}
+
+@if (!anyResults)
+{
+    <div class="content-card">
+        <div class="dp-empty">
+            <div class="dp-empty-ic"><i class="fa-regular fa-face-frown"></i></div>
+            <h3>No results found</h3>
+            <p>Nothing matched &ldquo;@Model.Query&rdquo;. Try a different name, email, phone, or booking number.</p>
+            <a asp-controller="Search" asp-action="Index" class="dp-btn dp-btn-ghost dp-btn-sm">Clear search</a>
+        </div>
+    </div>
+    return;
+}
+
+@if (Model.Users.Count > 0)
+{
+    <section class="dp-result-group">
+        <h2 class="card-title-dp"><i class="fa-solid fa-users"></i> Users <span class="dp-badge dp-badge-n">@Model.Users.Count</span></h2>
+        <div class="content-card">
+            @foreach (var u in Model.Users)
+            {
+                <a class="dp-result-row" asp-controller="Admin" asp-action="UserProfile" asp-route-id="@u.Id">
+                    <span class="dp-result-ic"><i class="fa-solid fa-user"></i></span>
+                    <span class="dp-result-main">
+                        <span class="dp-result-title">@u.FullName</span>
+                        <span class="dp-result-sub">@u.Email@if (!string.IsNullOrEmpty(u.PhoneNumber)) { <text> &middot; @u.PhoneNumber</text> }</span>
+                    </span>
+                    <span class="dp-result-meta"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Pandits.Count > 0)
+{
+    <section class="dp-result-group">
+        <h2 class="card-title-dp"><i class="fa-solid fa-user-tie"></i> Pandits <span class="dp-badge dp-badge-n">@Model.Pandits.Count</span></h2>
+        <div class="content-card">
+            @foreach (var p in Model.Pandits)
+            {
+                <a class="dp-result-row" asp-controller="Pandit" asp-action="Details" asp-route-id="@p.Id">
+                    <span class="dp-result-ic"><i class="fa-solid fa-crown"></i></span>
+                    <span class="dp-result-main">
+                        <span class="dp-result-title">@p.FullName</span>
+                        <span class="dp-result-sub">
+                            @if (!string.IsNullOrEmpty(p.Location)) { <text>@p.Location@if (!string.IsNullOrEmpty(p.District)) { <text>, @p.District</text> }</text> }
+                            @if (p.IsVerified) { <span class="dp-badge st-confirmed">Verified</span> }
+                        </span>
+                    </span>
+                    <span class="dp-result-meta">&#8377;@p.BasePrice.ToString("0.##")</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Bookings.Count > 0)
+{
+    var bookingTarget = Model.IsManagement ? "Admin" : (Model.IsPandit ? "PanditDashboard" : "Account");
+    var bookingAction = Model.IsManagement ? "Bookings" : (Model.IsPandit ? "Bookings" : "MyBookings");
+    <section class="dp-result-group">
+        <h2 class="card-title-dp"><i class="fa-regular fa-calendar-check"></i> Bookings <span class="dp-badge dp-badge-n">@Model.Bookings.Count</span></h2>
+        <div class="content-card">
+            @foreach (var b in Model.Bookings)
+            {
+                <a class="dp-result-row" asp-controller="@bookingTarget" asp-action="@bookingAction">
+                    <span class="dp-result-ic"><i class="fa-solid fa-file-invoice"></i></span>
+                    <span class="dp-result-main">
+                        <span class="dp-result-title">#@b.Id &middot; @(b.ReligiousService?.Name ?? "Puja Service")</span>
+                        <span class="dp-result-sub">@b.CustomerName@if (b.User != null && !string.IsNullOrEmpty(b.User.Email)) { <text> &middot; @b.User.Email</text> }</span>
+                    </span>
+                    <span class="dp-result-meta"><span class="dp-badge st-@b.Status.ToLowerInvariant()">@b.Status</span></span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Conversations.Count > 0)
+{
+    <section class="dp-result-group">
+        <h2 class="card-title-dp"><i class="fa-regular fa-comments"></i> Messages <span class="dp-badge dp-badge-n">@Model.Conversations.Count</span></h2>
+        <div class="content-card">
+            @foreach (var c in Model.Conversations)
+            {
+                <a class="dp-result-row" asp-controller="Message" asp-action="Chat" asp-route-id="@c.Id">
+                    <span class="dp-result-ic"><i class="fa-regular fa-message"></i></span>
+                    <span class="dp-result-main">
+                        <span class="dp-result-title">@c.Title</span>
+                        <span class="dp-result-sub">
+                            @if (Model.IsPandit && c.User != null) { <text>with @c.User.FullName</text> }
+                            else if (!Model.IsPandit && c.Pandit != null) { <text>with @c.Pandit.FullName</text> }
+                        </span>
+                    </span>
+                    <span class="dp-result-meta"><i class="fa-regular fa-clock"></i>@c.UpdatedAt.ToString("MMM d")</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.ContactMessages.Count > 0)
+{
+    <section class="dp-result-group">
+        <h2 class="card-title-dp"><i class="fa-regular fa-envelope"></i> Contact Messages <span class="dp-badge dp-badge-n">@Model.ContactMessages.Count</span></h2>
+        <div class="content-card">
+            @foreach (var m in Model.ContactMessages)
+            {
+                <a class="dp-result-row" asp-controller="Admin" asp-action="ContactMessages">
+                    <span class="dp-result-ic"><i class="fa-regular fa-envelope@(m.IsRead ? "" : "-open")"></i></span>
+                    <span class="dp-result-main">
+                        <span class="dp-result-title">@m.Name &middot; @m.Email</span>
+                        <span class="dp-result-sub">@m.Message</span>
+                    </span>
+                    <span class="dp-result-meta">@if (!m.IsRead) { <span class="dp-badge st-confirmed">New</span> }</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Festivals.Count > 0)
+{
+    <section class="dp-result-group">
+        <h2 class="card-title-dp"><i class="fa-solid fa-star"></i> Festivals <span class="dp-badge dp-badge-n">@Model.Festivals.Count</span></h2>
+        <div class="content-card">
+            @foreach (var f in Model.Festivals)
+            {
+                <a class="dp-result-row" asp-controller="Festival" asp-action="Details" asp-route-id="@f.Id">
+                    <span class="dp-result-ic"><i class="fa-solid fa-hands-praying"></i></span>
+                    <span class="dp-result-main">
+                        <span class="dp-result-title">@f.Name@if (!string.IsNullOrEmpty(f.NepaliName)) { <text> &middot; @f.NepaliName</text> }</span>
+                        <span class="dp-result-sub">@f.Description</span>
+                    </span>
+                    <span class="dp-result-meta">@(f.FestivalDate?.ToString("MMM d") ?? f.DateText)</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Pujas.Count > 0)
+{
+    <section class="dp-result-group">
+        <h2 class="card-title-dp"><i class="fa-solid fa-list-check"></i> Puja Guides <span class="dp-badge dp-badge-n">@Model.Pujas.Count</span></h2>
+        <div class="content-card">
+            @foreach (var p in Model.Pujas)
+            {
+                <a class="dp-result-row" asp-controller="Puja" asp-action="Details" asp-route-id="@p.Id">
+                    <span class="dp-result-ic"><i class="fa-solid fa-hands-praying"></i></span>
+                    <span class="dp-result-main">
+                        <span class="dp-result-title">@p.Name</span>
+                        <span class="dp-result-sub">@p.Description</span>
+                    </span>
+                    <span class="dp-result-meta">@if (!string.IsNullOrEmpty(p.Duration)) { <text><i class="fa-regular fa-clock"></i>@p.Duration</text> }</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Mantras.Count > 0)
+{
+    <section class="dp-result-group">
+        <h2 class="card-title-dp"><i class="fa-solid fa-om"></i> Mantras <span class="dp-badge dp-badge-n">@Model.Mantras.Count</span></h2>
+        <div class="content-card">
+            @foreach (var m in Model.Mantras)
+            {
+                <a class="dp-result-row" asp-controller="Mantra" asp-action="Details" asp-route-id="@m.Id">
+                    <span class="dp-result-ic"><i class="fa-solid fa-om"></i></span>
+                    <span class="dp-result-main">
+                        <span class="dp-result-title">@m.Title</span>
+                        <span class="dp-result-sub">@m.NepaliMeaning</span>
+                    </span>
+                    <span class="dp-result-meta"><i class="fa-solid fa-arrow-right"></i></span>
+                </a>
+            }
+        </div>
+    </section>
+}

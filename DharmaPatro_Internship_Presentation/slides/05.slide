@@ -1,0 +1,56 @@
+<Slide style={{ width: 1280, height: 720, backgroundColor: '#FFFFFF', position: 'relative', padding: 0, fontFamily: 'Calibri' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, backgroundColor: '#E00000' }} />
+    <Image src="assets/watermark_bust.png" style={{ position: 'absolute', top: 150, left: 415, width: 450, opacity: 0.28 }} />
+
+    <Box style={{ position: 'absolute', top: 56, left: 0, width: 1280, height: 588, padding: '30px 64px 0 64px', display: 'flex', flexDirection: 'column' }}>
+        <Box style={{ height: 56, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 6, height: 36, backgroundColor: '#E00000' }} />
+                <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#E00000' }}>Internship objectives</Text>
+            </Box>
+            <Text style={{ fontSize: 13, color: '#5F5F5F' }}>05 / 14</Text>
+        </Box>
+
+        <Box style={{ height: 482, display: 'flex', flexDirection: 'column' }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' }}>Five objectives agreed at the start of the placement</Text>
+
+            <Box style={{ marginTop: 22, display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <Box style={{ height: 72, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 20, borderLeft: '4px solid #E00000', backgroundColor: '#F7F4F2', borderRadius: 6, padding: '0 22px' }}>
+                    <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#E00000', width: 40 }}>1</Text>
+                    <Text style={{ fontSize: 15, color: '#1A1A1A', width: 1060 }}>
+                        Apply software engineering, database and web knowledge to a production-style application using ASP.NET Core MVC, Entity Framework Core and SQL Server.
+                    </Text>
+                </Box>
+                <Box style={{ height: 72, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 20, borderLeft: '4px solid #E00000', backgroundColor: '#F7F4F2', borderRadius: 6, padding: '0 22px' }}>
+                    <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#E00000', width: 40 }}>2</Text>
+                    <Text style={{ fontSize: 15, color: '#1A1A1A', width: 1060 }}>
+                        Design a multi-role application in which four audiences share one codebase but are shown different navigation, different data and different privileges.
+                    </Text>
+                </Box>
+                <Box style={{ height: 72, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 20, borderLeft: '4px solid #E00000', backgroundColor: '#F7F4F2', borderRadius: 6, padding: '0 22px' }}>
+                    <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#E00000', width: 40 }}>3</Text>
+                    <Text style={{ fontSize: 15, color: '#1A1A1A', width: 1060 }}>
+                        Implement a domain-specific algorithm rather than a conventional business flow: the Bikram Sambat to Gregorian calendar conversion and the panchang and muhurat derived from it.
+                    </Text>
+                </Box>
+                <Box style={{ height: 72, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 20, borderLeft: '4px solid #E00000', backgroundColor: '#F7F4F2', borderRadius: 6, padding: '0 22px' }}>
+                    <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#E00000', width: 40 }}>4</Text>
+                    <Text style={{ fontSize: 15, color: '#1A1A1A', width: 1060 }}>
+                        Experience professional practice: requirement analysis, delivery in weekly increments, code review, and defect diagnosis with independent verification.
+                    </Text>
+                </Box>
+                <Box style={{ height: 72, display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 20, borderLeft: '4px solid #E00000', backgroundColor: '#F7F4F2', borderRadius: 6, padding: '0 22px' }}>
+                    <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#E00000', width: 40 }}>5</Text>
+                    <Text style={{ fontSize: 15, color: '#1A1A1A', width: 1060 }}>
+                        Develop the soft skills expected of a professional developer: time management, technical communication, and the discipline of verifying work rather than assuming it.
+                    </Text>
+                </Box>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 644, left: 0, width: 1280, height: 76, borderTop: '2px solid #E00000', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '0 64px' }}>
+        <Image src="assets/lincoln_logo.png" style={{ height: 46, width: 176 }} />
+        <Image src="assets/texas_logo.png" style={{ height: 46, width: 132 }} />
+    </Box>
+</Slide>

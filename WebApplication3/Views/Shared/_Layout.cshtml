@@ -1,0 +1,138 @@
+﻿@using System.Security.Claims
+@using DharmaPatro.Services
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var isAuth = SignInManager.IsSignedIn(User);
+    var unreadCount = 0;
+    if (isAuth)
+    {
+        var notiService = Context.RequestServices.GetService<NotificationService>();
+        var uid = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (notiService != null && uid != null)
+        {
+            unreadCount = await notiService.UnreadCountAsync(uid);
+        }
+    }
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHome = string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase) &&
+                 string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase);
+
+    var isPandit = isAuth && User.IsInRole("Pandit");
+    var isAdmin = isAuth && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"));
+    var isInUserMode = Context.Session.GetInt32("AsUser") == 1;
+    var showPanelSidebar = isAuth && !isAdmin || isInUserMode;
+
+    var panelName = (User.Identity?.Name ?? "").Split('@')[0] ?? "Account";
+    var panelUser = isAuth ? await UserManager.FindByIdAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!) : null;
+    var panelDisplay = panelUser?.FullName ?? panelName;
+    var panelInitials = !string.IsNullOrEmpty(panelUser?.FullName)
+        ? string.Concat(panelUser.FullName.Split(' ').Where(s => s.Length > 0).Select(x => x[0]).Take(2))
+        : panelName.Substring(0, Math.Min(2, panelName.Length));
+    var panelEmail = panelUser?.Email ?? User.Identity?.Name ?? "";
+
+    var landingLabel = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Home"] = "Home", ["Calendar"] = "Calendar", ["Festival"] = "Festivals",
+        ["Puja"] = "Puja Guides", ["Mantra"] = "Mantras", ["About"] = "About Us",
+        ["Contact"] = "Contact Us", ["Profile"] = "Profile"
+    };
+    var landingActive = controller == "Home" && action != "Index" && action != null && landingLabel.ContainsKey(action)
+        ? landingLabel[action]
+        : landingLabel.TryGetValue(controller ?? "", out var clbl) ? clbl : isHome ? "Home" : "Browse";
+    var topbar = new TopbarViewModel
+    {
+        PanelLabel = isPandit ? "Pandit" : "My Account",
+        ActiveLabel = landingActive,
+        NotifUnread = unreadCount,
+        NotifAsLink = true,
+        LogoutViaModal = isPandit,
+        HelpUrl = "/Account/Profile"
+    };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DharmaPatro</title>
+    <meta name="description" content="Your Digital Gateway to Nepali Culture, Calendar & Spiritual Services" />
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Playfair+Display:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;700&family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('dp-theme') || 'light';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+        })();
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dp-design.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="site-wrapper @(showPanelSidebar ? "lp-with-panel" : "")">
+        @if (showPanelSidebar)
+        {
+        <aside class="dp-sidebar lp-sb" aria-label="Panel menu">
+            <div class="dp-sb-head">
+                <span class="dp-sb-logo"><i class="fa-solid fa-torii-gate" aria-hidden="true"></i></span>
+                <span class="dp-sb-brand"><span class="dh">Dharma</span><span class="pa">Patro</span><br /><span class="dp-sb-role">@(isPandit ? "Pandit" : "My Account") Panel</span></span>
+            </div>
+
+            <nav class="dp-sb-nav">
+                <a href="@(isPandit ? "/PanditDashboard" : "/UserDashboard")" class="dp-sb-link dp-sb-link--pinned"><i class="fa-solid fa-table-columns"></i><span class="dp-sb-lbl">Dashboard</span></a>
+
+                <div class="dp-sb-group">
+                    <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Explore</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                    <a href="/" class="dp-sb-link @(isHome ? "active" : "")"><i class="fa-solid fa-house"></i><span class="dp-sb-lbl">Home</span></a>
+                    <a href="/Calendar" class="dp-sb-link @(controller == "Calendar" ? "active" : "")"><i class="fa-regular fa-calendar"></i><span class="dp-sb-lbl">Nepali Calendar</span></a>
+                    <a href="/Festival" class="dp-sb-link @(controller == "Festival" ? "active" : "")"><i class="fa-solid fa-star"></i><span class="dp-sb-lbl">Festivals</span></a>
+                    <a href="/Puja" class="dp-sb-link @(controller == "Puja" ? "active" : "")"><i class="fa-solid fa-hands-praying"></i><span class="dp-sb-lbl">Puja Guides</span></a>
+                    <a href="/Mantra" class="dp-sb-link @(controller == "Mantra" ? "active" : "")"><i class="fa-solid fa-om"></i><span class="dp-sb-lbl">Mantras</span></a>
+                    <a href="/Home/About" class="dp-sb-link @(controller == "Home" && action == "About" ? "active" : "")"><i class="fa-solid fa-circle-info"></i><span class="dp-sb-lbl">About Us</span></a>
+                    <a href="/Home/Contact" class="dp-sb-link @(controller == "Home" && action == "Contact" ? "active" : "")"><i class="fa-solid fa-envelope"></i><span class="dp-sb-lbl">Contact</span></a>
+                </div>
+            </nav>
+
+            <div class="dp-sb-foot">
+                <a href="/Account/Profile" class="dp-sb-user">
+                    <span class="dp-sb-avatar">@panelInitials</span>
+                    <span class="dp-sb-uinfo"><span class="dp-sb-uname">@panelDisplay</span><span class="dp-sb-umail">@panelEmail</span></span>
+                </a>
+                <button type="button" class="dp-sb-collapse" id="lpSbToggle" aria-label="Collapse sidebar"><i class="fa-solid fa-angles-left"></i><span class="dp-sb-lbl">Collapse</span></button>
+                <form method="post" asp-controller="Account" asp-action="Logout" asp-antiforgery="true">
+                    <button type="submit" class="dp-sb-collapse"><i class="fa-solid fa-right-from-bracket"></i><span class="dp-sb-lbl">Log Out</span></button>
+                </form>
+            </div>
+        </aside>
+        }
+        <div class="lp-col">
+            @if (showPanelSidebar)
+            {
+                <partial name="_DpTopbar" model="topbar" />
+            }
+            else
+            {
+                <partial name="_Navbar" model="unreadCount" />
+            }
+            <main class="main-content @(!isHome ? "inner-page" : "home-page")">
+                @RenderBody()
+            </main>
+            <partial name="_Footer" />
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/dp-shell.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,88 @@
+<Slide style={{ width: 1280, height: 720, backgroundColor: '#FFFFFF', position: 'relative', padding: 0, fontFamily: 'Calibri' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, backgroundColor: '#E00000' }} />
+    <Image src="assets/watermark_bust.png" style={{ position: 'absolute', top: 150, left: 415, width: 450, opacity: 0.28 }} />
+
+    <Box style={{ position: 'absolute', top: 56, left: 0, width: 1280, height: 588, padding: '30px 64px 0 64px', display: 'flex', flexDirection: 'column' }}>
+        <Box style={{ height: 56, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <Box style={{ width: 6, height: 36, backgroundColor: '#E00000' }} />
+                <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#E00000' }}>Organization overview</Text>
+            </Box>
+            <Text style={{ fontSize: 13, color: '#5F5F5F' }}>04 / 14</Text>
+        </Box>
+
+        <Box style={{ height: 482, display: 'flex', flexDirection: 'row', gap: 32 }}>
+            <Box style={{ width: 440, backgroundColor: '#F7F4F2', borderRadius: 10, padding: '28px 30px', display: 'flex', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#E00000' }}>Texas Imaginology</Text>
+                <Box style={{ width: 64, height: 4, backgroundColor: '#E00000', marginTop: 14 }} />
+                <Text style={{ fontSize: 15, color: '#1A1A1A', lineHeight: 1.6, marginTop: 20 }}>
+                    A private software development company based in Kathmandu, building web and desktop applications and providing technical solutions for students undertaking final-year projects.
+                </Text>
+                <Box style={{ marginTop: 26, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <Box style={{ display: 'flex', flexDirection: 'row', gap: 12 }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#5F5F5F', width: 92 }}>Address</Text>
+                        <Text style={{ fontSize: 14, color: '#1A1A1A' }}>Siphal, Chabahil, Kathmandu, Nepal</Text>
+                    </Box>
+                    <Box style={{ display: 'flex', flexDirection: 'row', gap: 12 }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#5F5F5F', width: 92 }}>Type</Text>
+                        <Text style={{ fontSize: 14, color: '#1A1A1A' }}>Private firm</Text>
+                    </Box>
+                    <Box style={{ display: 'flex', flexDirection: 'row', gap: 12 }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#5F5F5F', width: 92 }}>Team</Text>
+                        <Text style={{ fontSize: 14, color: '#1A1A1A' }}>Software Development Team</Text>
+                    </Box>
+                    <Box style={{ display: 'flex', flexDirection: 'row', gap: 12 }}>
+                        <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#5F5F5F', width: 92 }}>Supervisor</Text>
+                        <Text style={{ fontSize: 14, color: '#1A1A1A' }}>Er. Manish Karki</Text>
+                    </Box>
+                </Box>
+            </Box>
+
+            <Box style={{ width: 680, display: 'flex', flexDirection: 'column' }}>
+                <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' }}>Services offered</Text>
+                <Box style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                    <Box style={{ height: 66, border: '1px solid #E6E2DF', borderRadius: 8, padding: '0 20px', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                        <Box style={{ width: 8, height: 34, backgroundColor: '#E00000' }} />
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Website design and development</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 2 }}>Design, build and maintain client websites</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ height: 66, border: '1px solid #E6E2DF', borderRadius: 8, padding: '0 20px', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                        <Box style={{ width: 8, height: 34, backgroundColor: '#E00000' }} />
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Search engine optimisation</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 2 }}>Improve search ranking and visitor traffic</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ height: 66, border: '1px solid #E6E2DF', borderRadius: 8, padding: '0 20px', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                        <Box style={{ width: 8, height: 34, backgroundColor: '#E00000' }} />
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Graphic design</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 2 }}>Logo design, typography and visual identity</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ height: 66, border: '1px solid #E6E2DF', borderRadius: 8, padding: '0 20px', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                        <Box style={{ width: 8, height: 34, backgroundColor: '#E00000' }} />
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Web development and analytics</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 2 }}>Complex business logic and site performance analysis</Text>
+                        </Box>
+                    </Box>
+                    <Box style={{ height: 66, border: '1px solid #E6E2DF', borderRadius: 8, padding: '0 20px', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+                        <Box style={{ width: 8, height: 34, backgroundColor: '#E00000' }} />
+                        <Box style={{ display: 'flex', flexDirection: 'column' }}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' }}>Academic and final-year project support</Text>
+                            <Text style={{ fontSize: 13, color: '#5F5F5F', marginTop: 2 }}>The service line under which DharmaPatro was built</Text>
+                        </Box>
+                    </Box>
+                </Box>
+            </Box>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 644, left: 0, width: 1280, height: 76, borderTop: '2px solid #E00000', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '0 64px' }}>
+        <Image src="assets/lincoln_logo.png" style={{ height: 46, width: 176 }} />
+        <Image src="assets/texas_logo.png" style={{ height: 46, width: 132 }} />
+    </Box>
+</Slide>

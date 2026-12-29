@@ -1,0 +1,110 @@
+@model DharmaPatro.ViewModels.CalendarViewModel
+@using DharmaPatro.Services
+@{
+    ViewData["Title"] = "Nepali Calendar";
+    ViewData["HeroIcon"] = "fa-solid fa-calendar-days";
+    ViewData["HeroCrumb"] = "Calendar";
+    var prevYear = Model.Month == 1 ? Model.Year - 1 : Model.Year;
+    var prevMonth = Model.Month == 1 ? 12 : Model.Month - 1;
+    var nextYear = Model.Month == 12 ? Model.Year + 1 : Model.Year;
+    var nextMonth = Model.Month == 12 ? 1 : Model.Month + 1;
+
+    string[] dow = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" };
+    string[] months = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" };
+    var dowIndexToday = ((int)Model.Today.DayOfWeek + 6) % 7;
+}
+
+<partial name="_PageHero" model="@(new { Title = "Nepali Calendar", Subtitle = "Bikram Sambat calendar, tithi, festivals and holidays at a glance." })" />
+
+<div class="container-dp section-pad">
+    <div class="dp-card">
+        <div class="dp-cal-head">
+            <h2 class="dp-cal-title"><i class="fa-regular fa-calendar me-2" style="color:var(--brand-700);"></i>@Model.MonthName <small>@Model.Year</small></h2>
+            <div class="dp-cal-toolbar">
+                <a class="dp-btn dp-btn-ghost dp-btn-sm" asp-action="Index" asp-route-year="@prevYear" asp-route-month="@prevMonth"><i class="fa-solid fa-chevron-left"></i> @months[prevMonth - 1]</a>
+                <a class="dp-btn dp-btn-primary dp-btn-sm" asp-action="Index"><i class="fa-solid fa-location-arrow"></i> Today</a>
+                <a class="dp-btn dp-btn-ghost dp-btn-sm" asp-action="Index" asp-route-year="@nextYear" asp-route-month="@nextMonth">@months[nextMonth - 1] <i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+        </div>
+
+        <div class="dp-cal-dow">
+            @foreach (var d in dow)
+            {
+                <span>@d</span>
+            }
+        </div>
+
+        <div class="dp-cal-grid">
+            @for (int i = 0; i < Model.LeadingBlank; i++)
+            {
+                <div class="dp-cal-cell empty"></div>
+            }
+            @for (int d = 1; d <= Model.DaysInMonth; d++)
+            {
+                var day = Model.Days.FirstOrDefault(x => x.GregorianDate.Day == d);
+                var isToday = Model.Today.Year == Model.Year && Model.Today.Month == Model.Month && Model.Today.Day == d;
+                var fest = Model.Festivals.FirstOrDefault(f => f.FestivalDate!.Value.Day == d);
+                var isFestivalDay = fest != null;
+                var isHoliday = Model.Holidays.Any(h => h.Date.Day == d) || (day?.IsHoliday ?? false);
+                var dowIndex = ((int)new DateTime(Model.Year, Model.Month, d).DayOfWeek + 6) % 7;
+
+                <div class="dp-cal-cell @(isToday ? "today" : "") @(isFestivalDay ? "fest" : "") @(isHoliday && !isFestivalDay ? "holiday" : "")">
+                    <div class="dp-cal-daynum">@d</div>
+                    @if (day != null)
+                    {
+                        <div class="dp-cal-bs">@day.BsDay @day.BsMonthName</div>
+                        @if (!string.IsNullOrEmpty(day.Tithi))
+                        {
+                            <div class="dp-cal-tithi">@day.Tithi</div>
+                        }
+                    }
+                    @if (fest != null)
+                    {
+                        <a class="dp-cal-event" asp-controller="Festival" asp-action="Details" asp-route-id="@fest.Id"><i class="fa-solid fa-star"></i> @fest.Name</a>
+                    }
+                    else if (isHoliday)
+                    {
+                        <span class="dp-cal-holiday-pill"><i class="fa-solid fa-flag"></i> Holiday</span>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="dp-cal-legend">
+            <span><span class="dot"></span> Today</span>
+            <span><span class="dot fest"></span> Festival</span>
+            <span><span class="dot hol"></span> Holiday</span>
+        </div>
+    </div>
+
+    <div class="dp-card mt-4">
+        <h4 class="dp-card-title"><i class="fa-solid fa-star"></i>Festivals this month</h4>
+        @if (Model.Festivals.Count == 0)
+        {
+            <div class="dp-empty">
+                <div class="dp-empty-ic"><i class="fa-regular fa-calendar-xmark"></i></div>
+                <h3>No festivals recorded</h3>
+                <p>There are no festivals recorded for @Model.MonthName @Model.Year.</p>
+            </div>
+        }
+        else
+        {
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px;">
+                @foreach (var f in Model.Festivals)
+                {
+                    <a asp-controller="Festival" asp-action="Details" asp-route-id="@f.Id" style="text-decoration:none;border:1px solid var(--border-c);border-radius:14px;overflow:hidden;background:var(--bg-surface);transition:box-shadow 0.18s ease, transform 0.18s ease;display:flex;flex-direction:column;">
+                        <div style="height:74px;background:linear-gradient(145deg,var(--brand-800),var(--brand-600));display:flex;align-items:center;justify-content:space-between;padding:0 16px;">
+                            <span style="font-family:var(--font-display);font-size:1.9rem;font-weight:800;color:var(--accent-300);">@(f.NepaliName?.FirstOrDefault().ToString() ?? "ॐ")</span>
+                            <span style="font-size:0.78rem;font-weight:700;color:rgba(255,255,255,0.92);background:rgba(255,255,255,0.14);padding:4px 11px;border-radius:999px;">@f.DateText</span>
+                        </div>
+                        <div style="padding:14px 16px;flex:1;display:flex;flex-direction:column;">
+                            <h3 style="margin:0 0 6px;font-size:1rem;font-weight:700;color:var(--text-1);">@f.Name</h3>
+                            <p style="margin:0;font-size:0.84rem;color:var(--text-3);line-height:1.5;">@(f.Description?.Substring(0, Math.Min(72, f.Description.Length)))?@(f.Description?.Length > 72 ? "…" : "")</p>
+                            <span style="margin-top:auto;padding-top:10px;font-size:0.78rem;font-weight:700;color:var(--brand-700);"><i class="fa-solid fa-arrow-right"></i> View details</span>
+                        </div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

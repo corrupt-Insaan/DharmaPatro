@@ -1,0 +1,217 @@
+@model int
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var isAuth = SignInManager.IsSignedIn(User);
+    var unreadCount = Model;
+    var isAdmin = isAuth && (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"));
+    var isPandit = isAuth && User.IsInRole("Pandit");
+    var isInUserMode = Context.Session.GetInt32("AsUser") == 1;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isHome = string.Equals(controller, "Home", StringComparison.OrdinalIgnoreCase) &&
+                 string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase);
+    var displayName = User.Identity?.Name?.Split('@')[0] ?? "Account";
+    ApplicationUser? currentUser = null;
+    if (isAuth)
+    {
+        currentUser = await UserManager.GetUserAsync(User);
+    }
+}
+<header class="header-wrap">
+    <nav class="navbar navbar-dp @(!isHome ? "page-nav" : "")" id="mainNav">
+        <div class="container-dp nav-inner">
+            <a asp-controller="Home" asp-action="Index" class="navbar-brand-dp" aria-label="DharmaPatro Home">
+                <span class="brand-icon" aria-hidden="true">
+                    <i class="fa-solid fa-torii-gate"></i>
+                </span>
+                <span class="brand-text"><span class="brand-dharma">Dharma</span><span class="brand-patro">Patro</span></span>
+            </a>
+
+            @if (!isAdmin || isInUserMode)
+            {
+                <nav class="nav-menu" aria-label="Primary">
+                    <a asp-controller="Home" asp-action="Index" class="nav-link @(controller == "Home" && action == "Index" ? "active" : "")">Home</a>
+                    <a asp-controller="Calendar" asp-action="Index" class="nav-link @(controller == "Calendar" ? "active" : "")">Calendar</a>
+                    <a asp-controller="Festival" asp-action="Index" class="nav-link @(controller == "Festival" ? "active" : "")">Festivals</a>
+                    <a asp-controller="Puja" asp-action="Index" class="nav-link @(controller == "Puja" ? "active" : "")">Puja Guides</a>
+                    <a asp-controller="Mantra" asp-action="Index" class="nav-link @(controller == "Mantra" ? "active" : "")">Mantras</a>
+                    @if (!isPandit || isInUserMode)
+                    {
+                    <a asp-controller="Pandit" asp-action="Index" class="nav-link @(controller == "Pandit" ? "active" : "")">Find a Pandit</a>
+                    }
+                    <a asp-controller="Home" asp-action="About" class="nav-link @(controller == "Home" && action == "About" ? "active" : "")">About</a>
+                </nav>
+            }
+
+            <div class="d-flex align-items-center gap-2">
+                @if (isAdmin)
+                {
+                    <a class="btn-auth btn-login" asp-controller="Admin" asp-action="Dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                }
+                @if (isPandit)
+                {
+                    @if (isInUserMode)
+                    {
+                        <a class="btn-auth btn-login" asp-controller="Account" asp-action="ExitUserMode"><i class="fa-solid fa-toggle-on"></i> Switch to Pandit</a>
+                    }
+                    else
+                    {
+                        <a class="btn-auth btn-login" asp-controller="PanditDashboard" asp-action="Index"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                    }
+                }
+                @if (isAuth && !isAdmin && !isPandit)
+                {
+                    <a class="btn-auth btn-login" asp-controller="UserDashboard" asp-action="Index"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                }
+                <button class="theme-toggle" type="button" id="dpThemeToggle" aria-label="Toggle color theme"><i class="fa-solid fa-moon"></i></button>
+                <button class="nav-toggle" type="button" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
+                    <span class="nav-toggle-label" aria-hidden="true">Menu</span>
+                    <span class="nav-toggle-bars" aria-hidden="true">
+                        <span class="hamburger-line"></span>
+                        <span class="hamburger-line"></span>
+                        <span class="hamburger-line"></span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<div class="nav-overlay" id="navOverlay" hidden></div>
+<aside class="nav-drawer" id="navMenu" aria-label="Menu" aria-hidden="true">
+    <div class="nav-drawer-head">
+        <span class="brand-text"><span class="brand-dharma">Dharma</span><span class="brand-patro">Patro</span></span>
+        <button type="button" class="nav-drawer-close" id="navClose" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <nav class="nav-drawer-body">
+        @if (isAuth && !isPandit)
+        {
+            <div class="nav-drawer-section">
+                <div class="nav-drawer-section-title">My Account</div>
+                @if (isAdmin)
+                {
+                    <a class="nav-drawer-link" asp-controller="Admin" asp-action="Dashboard"><i class="fa-solid fa-gauge-high"></i> @(User.IsInRole("SuperAdmin") ? "Super Admin Dashboard" : "Admin Dashboard")</a>
+                }
+                @if (!isAdmin && !isPandit)
+                {
+                    <a class="nav-drawer-link" asp-controller="UserDashboard" asp-action="Index"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+                }
+                <a class="nav-drawer-link" asp-controller="Account" asp-action="Profile"><i class="fa-regular fa-user"></i> Profile</a>
+                @if (!isAdmin)
+                {
+                    <a class="nav-drawer-link" asp-controller="Account" asp-action="MyBookings"><i class="fa-regular fa-calendar-check"></i> My Bookings</a>
+                }
+                <a class="nav-drawer-link" asp-controller="Message" asp-action="Index"><i class="fa-regular fa-comment"></i> Messages</a>
+                <a class="nav-drawer-link" asp-controller="Account" asp-action="Notifications">
+                    <i class="fa-regular fa-bell"></i> Notifications
+                    @if (unreadCount > 0)
+                    {
+                        <span class="nav-drawer-badge">@unreadCount</span>
+                    }
+                </a>
+            </div>
+        }
+        @if (isPandit && isInUserMode)
+        {
+            <div class="nav-drawer-section">
+                <div class="nav-drawer-section-title">My Account</div>
+                <a class="nav-drawer-link" asp-controller="Account" asp-action="ExitUserMode"><i class="fa-solid fa-toggle-on"></i> Using as User — Back to Pandit</a>
+                <a class="nav-drawer-link" asp-controller="Account" asp-action="MyBookings"><i class="fa-regular fa-calendar-check"></i> My Bookings</a>
+            </div>
+        }
+
+        @if (!isAdmin || isInUserMode)
+        {
+        <div class="nav-drawer-section">
+            <div class="nav-drawer-section-title">Explore</div>
+            <a class="nav-drawer-link" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-house"></i> Home</a>
+            <a class="nav-drawer-link" asp-controller="Calendar" asp-action="Index"><i class="fa-solid fa-calendar-days"></i> Calendar</a>
+            <a class="nav-drawer-link" asp-controller="Festival" asp-action="Index"><i class="fa-solid fa-kaaba"></i> Festivals</a>
+            <a class="nav-drawer-link" asp-controller="Puja" asp-action="Index"><i class="fa-solid fa-book-open"></i> Puja Guides</a>
+            <a class="nav-drawer-link" asp-controller="Mantra" asp-action="Index"><i class="fa-solid fa-spa"></i> Mantras</a>
+            @if (!isPandit || isInUserMode)
+            {
+            <a class="nav-drawer-link" asp-controller="Pandit" asp-action="Index"><i class="fa-solid fa-user-tie"></i> Find a Pandit</a>
+            }
+            <a class="nav-drawer-link" asp-controller="Home" asp-action="About"><i class="fa-solid fa-circle-info"></i> About</a>
+            <a class="nav-drawer-link" asp-controller="Home" asp-action="Contact"><i class="fa-solid fa-envelope"></i> Contact</a>
+        </div>
+
+        <div class="nav-drawer-section">
+            <div class="nav-drawer-section-title">Our Services</div>
+            <a class="nav-drawer-link" asp-controller="Calendar" asp-action="Index"><i class="fa-solid fa-calendar-days"></i> Nepali Calendar</a>
+            <a class="nav-drawer-link" asp-controller="Calendar" asp-action="Tithi"><i class="fa-solid fa-moon"></i> Panchang &amp; Tithi</a>
+            @if (!isPandit || isInUserMode)
+            {
+            <a class="nav-drawer-link" asp-controller="Pandit" asp-action="Index"><i class="fa-solid fa-hand-holding-heart"></i> Puja Booking</a>
+            <a class="nav-drawer-link" asp-controller="Pandit" asp-action="Index"><i class="fa-solid fa-user-tie"></i> Pandit Services</a>
+            }
+            <a class="nav-drawer-link" asp-controller="Festival" asp-action="Index"><i class="fa-solid fa-kaaba"></i> Festival Information</a>
+            <a class="nav-drawer-link" asp-controller="Mantra" asp-action="Index"><i class="fa-solid fa-book-bookmark"></i> Vrat Katha</a>
+            <a class="nav-drawer-link" asp-controller="Mantra" asp-action="Index"><i class="fa-solid fa-spa"></i> Mantras &amp; Stotra</a>
+        </div>
+        }
+
+        <div class="nav-drawer-footer">
+            @if (isAuth)
+            {
+                <div class="d-flex flex-column align-items-center mb-2">
+                    @if (!string.IsNullOrEmpty(currentUser?.ProfilePicture))
+                    {
+                        <img src="@currentUser.ProfilePicture" alt="Profile" style="width:48px;height:48px;border-radius:50%;object-fit:cover;" />
+                    }
+                    else
+                    {
+                        var userInitials = currentUser?.FullName != null
+                            ? string.Concat(currentUser.FullName.Split(' ').Select(x => x.FirstOrDefault()).Take(2))
+                            : displayName.Substring(0, Math.Min(2, displayName.Length));
+                        <div class="pandit-avatar" style="width:48px;height:48px;font-size:1rem;">@userInitials</div>
+                    }
+                </div>
+                @if (isPandit)
+                {
+                    <button type="button" class="btn-dp-outline w-100" data-bs-toggle="modal" data-bs-target="#navLogoutModal"><i class="fa-solid fa-right-from-bracket"></i> Log Out</button>
+                }
+                else
+                {
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="nav-drawer-logout">
+                        <button type="submit" class="btn-dp-outline w-100"><i class="fa-solid fa-right-from-bracket"></i> Log Out</button>
+                    </form>
+                }
+                <p class="nav-drawer-user" style="color:var(--ink-500);font-size:0.85rem;text-align:center;margin:10px 0 0;">Signed in as <strong style="color:var(--maroon-700);">@displayName</strong></p>
+            }
+            else
+            {
+                <a class="btn-dp-gold w-100" asp-controller="Account" asp-action="RegisterChoice"><i class="fa-solid fa-user-plus"></i> Create Account</a>
+                <a class="btn-dp-primary w-100" asp-controller="Account" asp-action="Login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+            }
+        </div>
+    </nav>
+</aside>
+
+@if (isPandit)
+{
+    <div class="modal fade" id="navLogoutModal" tabindex="-1" aria-labelledby="navLogoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="navLogoutModalLabel"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Do you want to log out, or continue browsing the site as a user?</p>
+                </div>
+                <div class="modal-footer">
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-check me-1"></i> OK</button>
+                    </form>
+                    <a class="btn btn-outline-primary" asp-controller="Account" asp-action="UseAsUser"><i class="fa-solid fa-user me-1"></i> Use as a User</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

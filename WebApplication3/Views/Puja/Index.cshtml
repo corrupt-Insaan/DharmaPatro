@@ -1,0 +1,59 @@
+@model List<DharmaPatro.Models.PujaGuide>
+@{
+    ViewData["Title"] = "Puja Guides";
+    ViewData["HeroIcon"] = "fa-solid fa-hands-praying";
+    ViewData["HeroCrumb"] = "Puja Guides";
+    var search = (string?)ViewBag.Search;
+    var coverStyles = new[] {
+        "background:linear-gradient(135deg,#6b1a1a,#b5451d);",
+        "background:linear-gradient(135deg,#7c1d1d,#d99a1c);",
+        "background:linear-gradient(135deg,#8f2626,#c96f3a);",
+        "background:linear-gradient(135deg,#4a0f0f,#e89a52);"
+    };
+}
+@await Html.PartialAsync("_PageHero", new { Title = "Puja Guides", Subtitle = "Step-by-step guides for puja ceremonies, samagri and procedures." })
+
+<div class="container-dp section-pad">
+    <div class="content-card filter-bar-card">
+        <form method="get" class="d-flex gap-2 justify-content-end filter-toolbar">
+            <input name="search" value="@search" class="dp-input" placeholder="Search puja guides..." style="width:280px;max-width:100%;" />
+            <button class="btn-dp-primary btn-sm" type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(new {
+            Title = "No puja guides found",
+            Deva = "श",
+            Message = string.IsNullOrEmpty(search)
+                ? "There are no puja guides published yet. Check back soon."
+                : "Try a different search term.",
+            CtaText = "Clear search",
+            CtaHref = Url.Action("Index"),
+            CtaIcon = "fa-solid fa-rotate-left"
+        })" />
+    }
+    else
+    {
+        <div class="item-grid">
+            @foreach (var p in Model)
+            {
+                var idx = Model.IndexOf(p);
+                <a asp-action="Details" asp-route-id="@p.Id" class="item-card" style="text-decoration:none;color:inherit;">
+                    <div class="item-cover" style="@(coverStyles[idx % coverStyles.Length])">
+                        <i class="fa-solid fa-hands-praying"></i>
+                    </div>
+                    <div class="item-body">
+                        <h3>@p.Name</h3>
+                        <p>@(p.Description != null && p.Description.Length > 90 ? p.Description.Substring(0, 90) + "..." : p.Description)</p>
+                        <div class="item-footer d-flex justify-content-between align-items-center">
+                            <span class="item-date">@p.Duration</span>
+                            <span class="btn-dp-outline btn-sm">Read Guide</span>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</div>

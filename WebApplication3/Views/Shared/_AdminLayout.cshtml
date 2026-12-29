@@ -1,0 +1,268 @@
+﻿@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using DharmaPatro.Data
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext Db
+@{
+    ViewBag.AdminActive = ViewBag.AdminActive;
+    var isSuperAdmin = User.IsInRole("SuperAdmin");
+    var isAdmin = User.IsInRole("Admin");
+    var isPandit = User.IsInRole("Pandit");
+    var isPanditOnly = isPandit && !isAdmin && !isSuperAdmin;
+    var isUserOnly = !isPandit && !isAdmin && !isSuperAdmin && User.IsInRole("User");
+    var panelLabel = isSuperAdmin ? "Super Admin" : isPanditOnly ? "Pandit" : isUserOnly ? "My Account" : "Admin";
+int contactUnread = isPanditOnly || isUserOnly ? 0 : await Db.ContactMessages.CountAsync(c => !c.IsRead);
+
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var currentUser = await UserManager.FindByIdAsync(currentUserId!);
+
+    int? linkedPanditId = null;
+    if (!isAdmin && !isSuperAdmin && currentUserId != null)
+    {
+        linkedPanditId = await Db.Pandits.Where(p => p.UserId == currentUserId).Select(p => (int?)p.Id).FirstOrDefaultAsync();
+    }
+    var notifUnread = (isUserOnly || isPanditOnly) ? await Db.Notifications.CountAsync(n => n.UserId == currentUserId && !n.IsRead) : 0;
+    var userPermissions = new List<string>();
+    if (currentUser != null && !string.IsNullOrEmpty(currentUser.Permissions))
+    {
+        userPermissions = currentUser.Permissions.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .Select(p => p.Trim()).ToList();
+    }
+    bool CanAccess(string perm) => isSuperAdmin || userPermissions.Contains(perm, StringComparer.OrdinalIgnoreCase);
+
+    var displayName = currentUser?.FullName ?? User.Identity?.Name?.Split('@')[0] ?? "Account";
+    var avatar = currentUser?.ProfilePicture;
+    var initials = currentUser?.FullName != null
+        ? string.Concat(currentUser.FullName.Split(' ').Select(x => x.FirstOrDefault()).Take(2))
+        : displayName.Substring(0, Math.Min(2, displayName.Length));
+    var umail = currentUser?.Email ?? User.Identity?.Name ?? "";
+
+    // Breadcrumb label from AdminActive
+    var breadcrumbMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Dashboard"] = "Dashboard",
+        ["Users"] = "Users", ["Pandits"] = "Pandits", ["Admins"] = "Admins",
+        ["Bookings"] = "Bookings", ["Festivals"] = "Festivals", ["Pujas"] = "Puja Guides",
+        ["Mantras"] = "Mantras", ["Reviews"] = "Reviews", ["Notifications"] = "Notifications",
+["ContactMessages"] = "Contact Messages", ["Newsletters"] = "Subscribers",
+        ["ManageServices"] = "Manage Services", ["Messages"] = "Messages", ["Profile"] = "Profile",
+        ["Search"] = "Search"
+    };
+    string? lbl = null;
+    var activeLabel = breadcrumbMap.TryGetValue(ViewBag.AdminActive ?? "", out lbl) ? lbl : ViewBag.AdminActive ?? "";
+var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var topbar = new TopbarViewModel
+    {
+        PanelLabel = panelLabel,
+        ActiveLabel = activeLabel ?? "",
+        NotifUnread = notifUnread,
+        NotifAsLink = isUserOnly || isPanditOnly,
+        LogoutViaModal = isPanditOnly,
+        HelpUrl = isUserOnly || isPanditOnly ? "/Account/Profile" : "/Admin/Profile"
+    };
+}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - DharmaPatro @panelLabel</title>
+    <meta name="description" content="DharmaPatro management panel" />
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700;900&family=Playfair+Display:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;700&family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dp-design.css" asp-append-version="true" />
+</head>
+<body class="admin-page">
+    <div class="dp-shell" id="dpShell">
+        <!-- ===== SIDEBAR ===== -->
+        <div class="dp-sidebar-col">
+            <aside class="dp-sidebar" id="dpSidebar" aria-label="@panelLabel navigation">
+                <div class="dp-sb-head">
+                    <span class="dp-sb-logo"><i class="fa-solid fa-torii-gate" aria-hidden="true"></i></span>
+                    <span class="dp-sb-brand"><span class="dh">Dharma</span><span class="pa">Patro</span><br /><span class="dp-sb-role">@panelLabel Panel</span></span>
+                </div>
+
+<nav class="dp-sb-nav">
+                    @if (!isAdmin && !isSuperAdmin && linkedPanditId.HasValue)
+                    {
+                        <a href="/" class="dp-sb-link" aria-label="Go to pandit home"><i class="fa-solid fa-house"></i><span class="dp-sb-lbl">Pandit Home</span></a>
+                    }
+                    else if (isUserOnly)
+                    {
+                        <a href="/" class="dp-sb-link" aria-label="Go to home page"><i class="fa-solid fa-house"></i><span class="dp-sb-lbl">Home Page</span></a>
+                    }
+                    @if (isPanditOnly)
+                    {
+                        <div class="dp-sb-group">
+                            <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Main</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                            <a href="/PanditDashboard" class="dp-sb-link @(ViewBag.AdminActive == "Dashboard" ? "active" : "")"><i class="fa-solid fa-table-columns"></i><span class="dp-sb-lbl">Dashboard</span></a>
+                            <a href="/PanditDashboard/Bookings" class="dp-sb-link @(ViewBag.AdminActive == "Bookings" ? "active" : "")"><i class="fa-regular fa-calendar-check"></i><span class="dp-sb-lbl">My Bookings</span></a>
+                            <a href="/PanditDashboard/ManageServices" class="dp-sb-link @(ViewBag.AdminActive == "ManageServices" ? "active" : "")"><i class="fa-solid fa-list-check"></i><span class="dp-sb-lbl">Manage Services</span></a>
+                            <a href="/PanditDashboard/Reviews" class="dp-sb-link @(ViewBag.AdminActive == "Reviews" ? "active" : "")"><i class="fa-solid fa-star"></i><span class="dp-sb-lbl">Reviews</span></a>
+                        </div>
+                        <div class="dp-sb-group">
+                            <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Account</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                            <a href="/Message/Index" class="dp-sb-link @(ViewBag.AdminActive == "Messages" ? "active" : "")"><i class="fa-regular fa-comments"></i><span class="dp-sb-lbl">Messages</span></a>
+                            <a href="/Account/Profile" class="dp-sb-link @(ViewBag.AdminActive == "Profile" ? "active" : "")"><i class="fa-solid fa-user"></i><span class="dp-sb-lbl">My Profile</span></a>
+                        </div>
+                    }
+else if (isUserOnly)
+                    {
+                        <div class="dp-sb-group dp-sb-group-static">
+                            <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>My Panel</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                            <div class="dp-sb-nested">
+                                <div class="dp-sb-group dp-sb-group-static">
+                                    <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Main</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                                    <a href="/UserDashboard" class="dp-sb-link @(ViewBag.AdminActive == "Dashboard" ? "active" : "")"><i class="fa-solid fa-table-columns"></i><span class="dp-sb-lbl">Dashboard</span></a>
+                                    <a href="/Account/MyBookings" class="dp-sb-link @(ViewBag.AdminActive == "Bookings" ? "active" : "")"><i class="fa-regular fa-calendar-check"></i><span class="dp-sb-lbl">My Bookings</span></a>
+                                    <a href="/Account/Notifications" class="dp-sb-link @(ViewBag.AdminActive == "Notifications" ? "active" : "")"><i class="fa-regular fa-bell"></i><span class="dp-sb-lbl">Notifications</span>@if (notifUnread > 0) { <span class="dp-sb-badge">@notifUnread</span> }</a>
+                                </div>
+                                <div class="dp-sb-group dp-sb-group-static">
+                                    <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Explore</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                                    <a href="/Pandit" class="dp-sb-link"><i class="fa-solid fa-user-tie"></i><span class="dp-sb-lbl">Find a Pandit</span></a>
+                                    <a href="/Pandit" class="dp-sb-link"><i class="fa-solid fa-hand-holding-heart"></i><span class="dp-sb-lbl">Book a Puja</span></a>
+                                    <a href="/Puja" class="dp-sb-link"><i class="fa-solid fa-hands-praying"></i><span class="dp-sb-lbl">Puja Guides</span></a>
+                                </div>
+                                <div class="dp-sb-group dp-sb-group-static">
+                                    <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Account</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                                    <a href="/Account/Profile" class="dp-sb-link @(ViewBag.AdminActive == "Profile" ? "active" : "")"><i class="fa-solid fa-user"></i><span class="dp-sb-lbl">My Profile</span></a>
+                                    <a href="/Message/Index" class="dp-sb-link @(ViewBag.AdminActive == "Messages" ? "active" : "")"><i class="fa-regular fa-comments"></i><span class="dp-sb-lbl">Messages</span></a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="dp-sb-group">
+                            <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Overview</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                            <a href="/Admin/Dashboard" class="dp-sb-link @(ViewBag.AdminActive == "Dashboard" ? "active" : "")"><i class="fa-solid fa-table-columns"></i><span class="dp-sb-lbl">Dashboard</span></a>
+                        </div>
+
+                        <div class="dp-sb-group">
+                            <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Management</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                            @if (isSuperAdmin)
+                            {
+                                <a href="/Admin/Admins" class="dp-sb-link @(ViewBag.AdminActive == "Admins" ? "active" : "")"><i class="fa-solid fa-user-shield"></i><span class="dp-sb-lbl">Admins</span></a>
+                            }
+                            @if (CanAccess("Pandits"))
+                            {
+                                <a href="/Admin/Pandits" class="dp-sb-link @(ViewBag.AdminActive == "Pandits" ? "active" : "")"><i class="fa-solid fa-user-tie"></i><span class="dp-sb-lbl">Pandits</span></a>
+                            }
+                            @if (CanAccess("Users"))
+                            {
+                                <a href="/Admin/Users" class="dp-sb-link @(ViewBag.AdminActive == "Users" ? "active" : "")"><i class="fa-solid fa-users"></i><span class="dp-sb-lbl">Users</span></a>
+                            }
+                            @if (CanAccess("Bookings"))
+                            {
+                                <a href="/Admin/Bookings" class="dp-sb-link @(ViewBag.AdminActive == "Bookings" ? "active" : "")"><i class="fa-regular fa-calendar-check"></i><span class="dp-sb-lbl">Bookings</span></a>
+                            }
+                        </div>
+
+                        <div class="dp-sb-group">
+                            <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Content</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                            @if (CanAccess("Festivals"))
+                            {
+                                <a href="/Admin/Festivals" class="dp-sb-link @(ViewBag.AdminActive == "Festivals" ? "active" : "")"><i class="fa-solid fa-star"></i><span class="dp-sb-lbl">Festivals</span></a>
+                            }
+                            @if (CanAccess("PujaGuides"))
+                            {
+                                <a href="/Admin/Pujas" class="dp-sb-link @(ViewBag.AdminActive == "Pujas" ? "active" : "")"><i class="fa-solid fa-hands-praying"></i><span class="dp-sb-lbl">Puja Guides</span></a>
+                            }
+                            @if (CanAccess("Mantras"))
+                            {
+                                <a href="/Admin/Mantras" class="dp-sb-link @(ViewBag.AdminActive == "Mantras" ? "active" : "")"><i class="fa-solid fa-om"></i><span class="dp-sb-lbl">Mantras</span></a>
+                            }
+                        </div>
+
+                        <div class="dp-sb-group">
+                            <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Engagement</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                            @if (CanAccess("Reviews"))
+                            {
+                                <a href="/Admin/Reviews" class="dp-sb-link @(ViewBag.AdminActive == "Reviews" ? "active" : "")"><i class="fa-solid fa-star-half-stroke"></i><span class="dp-sb-lbl">Reviews</span></a>
+                            }
+                            @if (CanAccess("Notifications"))
+                            {
+                                <a href="/Admin/Notifications" class="dp-sb-link @(ViewBag.AdminActive == "Notifications" ? "active" : "")"><i class="fa-regular fa-bell"></i><span class="dp-sb-lbl">Notifications</span></a>
+                            }
+                            @if (CanAccess("ContactMessages"))
+                            {
+                                <a href="/Admin/ContactMessages" class="dp-sb-link @(ViewBag.AdminActive == "ContactMessages" ? "active" : "")"><i class="fa-regular fa-envelope"></i><span class="dp-sb-lbl">Contact Messages</span>@if (contactUnread > 0) { <span class="dp-sb-badge">@contactUnread</span> }</a>
+                            }
+                            @if (CanAccess("Newsletters"))
+                            {
+                                <a href="/Admin/Newsletters" class="dp-sb-link @(ViewBag.AdminActive == "Newsletters" ? "active" : "")"><i class="fa-regular fa-newspaper"></i><span class="dp-sb-lbl">Subscribers</span></a>
+                            }
+                        </div>
+
+                        <div class="dp-sb-group">
+                            <button type="button" class="dp-sb-group-title" aria-expanded="true"><span>Account</span><i class="fa-solid fa-chevron-down dp-sb-caret" aria-hidden="true"></i></button>
+                            <a href="/Admin/Profile" class="dp-sb-link @(ViewBag.AdminActive == "Profile" ? "active" : "")"><i class="fa-solid fa-user-shield"></i><span class="dp-sb-lbl">@(isSuperAdmin ? "Super Admin Profile" : "My Profile")</span></a>
+                        </div>
+                    }
+                </nav>
+
+                <div class="dp-sb-foot">
+                    <div class="dp-sb-user">
+                        @if (!string.IsNullOrEmpty(avatar))
+                        {
+                            <img class="dp-sb-avatar" src="@avatar" alt="@displayName" />
+                        }
+                        else
+                        {
+                            <span class="dp-sb-avatar">@initials</span>
+                        }
+                        <span class="dp-sb-uinfo">
+                            <div class="dp-sb-uname">@displayName</div>
+                            <div class="dp-sb-umail">@umail</div>
+                        </span>
+                    </div>
+                    <button type="button" class="dp-sb-collapse" id="dpCollapseToggle" aria-label="Collapse sidebar"><i class="fa-solid fa-angles-left"></i><span class="dp-sb-lbl">Collapse</span></button>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ===== MAIN ===== -->
+        <div class="dp-main-col">
+<partial name="_DpTopbar" model="topbar" />
+
+            <div class="dp-content-row">
+                <div class="dp-content">
+                    @RenderBody()
+                </div>
+            </div>
+            <partial name="_AdminFooter" />
+        </div>
+    </div>
+
+    <div class="modal fade" id="tbNotifModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fa-regular fa-bell me-1 text-muted"></i>Notifications</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted mb-2">View all admin notifications.</p>
+                    <a href="/Admin/Notifications" class="btn-dp-primary btn-sm w-100">Open Notifications</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/dp-shell.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

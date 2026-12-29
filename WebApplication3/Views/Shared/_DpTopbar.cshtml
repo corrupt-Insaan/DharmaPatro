@@ -1,0 +1,56 @@
+@model TopbarViewModel
+
+<header class="dp-topbar">
+    <div class="dp-tb-left">
+        <button type="button" class="dp-tb-toggle" id="dpSidebarToggle" aria-label="Toggle sidebar"><i class="fa-solid fa-bars"></i></button>
+        <nav class="dp-breadcrumb" aria-label="Breadcrumb">
+            <span>@Model.PanelLabel</span><span class="sep">/</span><span class="cur">@Model.ActiveLabel</span>
+        </nav>
+    </div>
+    <div class="dp-tb-right">
+        <form class="dp-tb-search" method="get" asp-controller="Search" asp-action="Index" role="search"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" placeholder="Search..." aria-label="Search" autocomplete="off" /></form>
+        @if (Model.NotifAsLink)
+        {
+            <a href="/Account/Notifications" class="dp-tb-icon" aria-label="Notifications"><i class="fa-regular fa-bell"></i>@if (Model.NotifUnread > 0) { <span class="dp-tb-dot"></span> }</a>
+        }
+        else
+        {
+            <button type="button" class="dp-tb-icon" data-bs-toggle="modal" data-bs-target="#tbNotifModal" aria-label="Notifications"><i class="fa-regular fa-bell"></i><span class="dp-tb-dot"></span></button>
+        }
+        <button type="button" class="dp-tb-icon" id="dpThemeToggle" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <a class="dp-tb-icon" href="@Model.HelpUrl" aria-label="Help"><i class="fa-regular fa-circle-question"></i></a>
+        @if (Model.LogoutViaModal)
+        {
+            <button type="button" class="dp-tb-icon" data-bs-toggle="modal" data-bs-target="#logoutModal" aria-label="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
+        }
+        else
+        {
+            <form method="post" asp-controller="Account" asp-action="Logout" asp-antiforgery="true" class="d-inline m-0">
+                <button type="submit" class="dp-tb-icon" aria-label="Sign out"><i class="fa-solid fa-right-from-bracket"></i></button>
+            </form>
+        }
+    </div>
+</header>
+
+@if (Model.LogoutViaModal)
+{
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="logoutModalLabel"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Do you want to log out, or continue browsing the site as a user?</p>
+                </div>
+                <div class="modal-footer">
+                    <form method="post" asp-controller="Account" asp-action="Logout" asp-antiforgery="true" class="mb-0">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-check me-1"></i> OK</button>
+                    </form>
+                    <a asp-controller="Account" asp-action="UseAsUser" class="btn btn-outline-primary"><i class="fa-solid fa-user me-1"></i> Use as a User</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

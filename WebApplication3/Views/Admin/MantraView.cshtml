@@ -1,0 +1,79 @@
+@model DharmaPatro.Models.Mantra
+@{
+    ViewData["Title"] = "Mantra Details";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Mantras";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="card-title-dp mb-0"><i class="fa-solid fa-om"></i> @Model.Title</h2>
+    <div class="d-flex gap-2">
+        <a asp-action="Mantras" class="dp-btn dp-btn-ghost"><i class="fa-solid fa-arrow-left me-1"></i> Back to Mantras</a>
+        <a asp-action="MantraEdit" asp-route-id="@Model.Id" class="dp-btn dp-btn-primary"><i class="fa-solid fa-pen me-1"></i> Edit</a>
+    </div>
+</div>
+
+@if (!Model.IsActive)
+{
+    <div class="alert alert-warning py-2" role="alert"><i class="fa-solid fa-triangle-exclamation me-1"></i> This Mantra is inactive.</div>
+}
+
+<div class="row g-4">
+    <div class="col-md-8">
+        @if (!string.IsNullOrEmpty(Model.SanskritText))
+        {
+            <div class="content-card mb-4">
+                <h4 class="card-title-dp" style="font-size:1rem;">Sanskrit Text</h4>
+                <div class="sanskrit-text" style="white-space:pre-line;line-height:1.7;color:var(--ink-700);">@Model.SanskritText</div>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.NepaliMeaning) || !string.IsNullOrEmpty(Model.EnglishMeaning))
+        {
+            <div class="content-card mb-4">
+                <h4 class="card-title-dp" style="font-size:1rem;">Meaning</h4>
+                <div style="line-height:1.7;color:var(--ink-700);">
+                    @if (!string.IsNullOrEmpty(Model.NepaliMeaning))
+                    {
+                        <p><strong>Nepali:</strong> @Model.NepaliMeaning</p>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.EnglishMeaning))
+                    {
+                        <p><strong>English:</strong> @Model.EnglishMeaning</p>
+                    }
+                </div>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.Benefits))
+        {
+            <div class="content-card mb-4">
+                <h4 class="card-title-dp" style="font-size:1rem;">Benefits</h4>
+                <p style="white-space:pre-line;line-height:1.7;color:var(--ink-700);">@Model.Benefits</p>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Model.ChantingProcedure))
+        {
+            <div class="content-card mb-4">
+                <h4 class="card-title-dp" style="font-size:1rem;">Chanting Procedure</h4>
+                <p style="white-space:pre-line;line-height:1.7;color:var(--ink-700);">@Model.ChantingProcedure</p>
+            </div>
+        }
+    </div>
+    <div class="col-md-4">
+        <div class="content-card mb-4">
+            <h4 class="card-title-dp" style="font-size:1rem;">Details</h4>
+            <div class="info-list">
+                <div class="info-row"><span class="info-label">Status</span><span class="info-value">@(Model.IsActive ? "Active" : "Inactive")</span></div>
+                <div class="info-row"><span class="info-label">Category</span><span class="info-value">@(Model.Category?.Name ?? "—")</span></div>
+                <div class="info-row"><span class="info-label">Audio</span><span class="info-value">@(string.IsNullOrEmpty(Model.AudioUrl) ? "—" : "Available")</span></div>
+                <div class="info-row"><span class="info-label">Created</span><span class="info-value">@Model.CreatedAt.ToString("MMM dd, yyyy")</span></div>
+                <div class="info-row"><span class="info-label">Updated</span><span class="info-value">@Model.UpdatedAt.ToString("MMM dd, yyyy")</span></div>
+            </div>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.AudioUrl))
+        {
+            <div class="content-card">
+                <h4 class="card-title-dp" style="font-size:1rem;">Audio</h4>
+                <a href="@Model.AudioUrl" target="_blank" rel="nofollow" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-headphones me-1"></i> Open Audio</a>
+            </div>
+        }
+    </div>
+</div>

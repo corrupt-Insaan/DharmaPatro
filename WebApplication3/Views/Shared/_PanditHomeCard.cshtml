@@ -1,0 +1,29 @@
+@model DharmaPatro.Models.Pandit
+<article class="pandit-card">
+    <div class="pandit-photo">@string.Concat(Model.FullName.Where(char.IsUpper).Take(2))</div>
+    @if (Model.IsVerified)
+    {
+        <div class="pandit-badge"><i class="fa-solid fa-circle-check"></i> Verified</div>
+    }
+    <h3 class="pandit-name">@Model.FullName</h3>
+    <div class="pandit-meta"><i class="fa-solid fa-briefcase"></i> @Model.ExperienceYears+ Years Experience</div>
+    <div class="pandit-meta"><i class="fa-solid fa-location-dot"></i> @Model.Location</div>
+    <div class="pandit-pricing">
+        @if (Model.BasePrice > 0)
+        {
+            <span class="pandit-price-chip"><i class="fa-solid fa-indian-rupee-sign"></i> From रू @Model.BasePrice.ToString("0.##")</span>
+        }
+        @if (Model.IsAvailable)
+        {
+            <span class="pandit-avail">Available now</span>
+        }
+    </div>
+    <div class="pandit-rating"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> <span class="rate">@Model.Rating.ToString("0.0")</span> (@Model.ReviewCount Reviews)</div>
+    <div class="pandit-tags">
+        @foreach (var spec in (Model.Specializations ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Take(3))
+        {
+            <span>@spec.Trim()</span>
+        }
+    </div>
+    <a asp-controller="Booking" asp-action="Create" asp-route-panditId="@Model.Id" class="btn-book">Book Now</a>
+</article>

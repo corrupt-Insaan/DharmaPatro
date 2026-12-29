@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = "Refund Policy";
+}
+@await Html.PartialAsync("_PageHero", new { Title = "Refund Policy", Subtitle = "Our policy on payments, cancellations, and refunds." })
+
+<div class="container-dp section-pad">
+    <div class="content-card">
+        <h3 class="card-title-dp">Overview</h3>
+        <p>This Refund Policy explains how refunds are handled for puja and ritual services booked through DharmaPatro. Our goal is to be fair to both users and pandits.</p>
+        <p class="text-muted"><em>Last updated: @DateTime.Now.ToString("MMMM dd, yyyy")</em></p>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Cancellation by the User</h3>
+        <ul>
+            <li><strong>More than 48 hours before the event:</strong> Full refund, no questions asked.</li>
+            <li><strong>Between 24 and 48 hours before the event:</strong> 50% refund.</li>
+            <li><strong>Less than 24 hours before the event:</strong> No refund, unless the pandit agrees otherwise.</li>
+        </ul>
+        <p>To cancel, please cancel through your <em>My Bookings</em> page or contact support at <a href="mailto:support@dharmapatro.com">support@dharmapatro.com</a>.</p>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Cancellation by the Pandit</h3>
+        <p>If a pandit cancels a confirmed booking, you will receive a <strong>full refund</strong>. Additionally, we will help you find an alternative pandit or reschedule if you wish.</p>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">No-Show / Dissatisfaction</h3>
+        <ul>
+            <li>If you do not attend a scheduled ceremony without prior notice, no refund is issued.</li>
+            <li>If you are dissatisfied with the service, please contact us within 48 hours of the event. We will review the matter fairly, considering both sides, and work toward a reasonable resolution.</li>
+        </ul>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Refund Processing</h3>
+        <ul>
+            <li>Approved refunds are processed within <strong>7-10 business days</strong>.</li>
+            <li>Refunds are issued to the original payment method used for the booking.</li>
+            <li>You will receive a confirmation email once the refund has been processed.</li>
+        </ul>
+    </div>
+
+    <div class="content-card">
+        <h3 class="card-title-dp">Contact</h3>
+        <p>If you have questions about this Refund Policy or need assistance with a booking, please contact us at <a href="mailto:refunds@dharmapatro.com">refunds@dharmapatro.com</a> or call +977 1 1234567.</p>
+    </div>
+</div>

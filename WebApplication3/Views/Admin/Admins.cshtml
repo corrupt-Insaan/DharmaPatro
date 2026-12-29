@@ -1,0 +1,74 @@
+@model List<DharmaPatro.ViewModels.UserRoleViewModel>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Admins";
+    Layout = "_AdminLayout";
+    ViewBag.AdminActive = "Admins";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="card-title-dp mb-1"><i class="fa-solid fa-user-shield"></i> Admins</h2>
+        <p class="text-muted mb-0">Manage administrator accounts. The Super Admin account is not listed here.</p>
+    </div>
+    <a href="/Admin/AdminCreate" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-plus me-1"></i> Create Admin</a>
+</div>
+
+@if (TempData["RoleError"] != null)
+{
+    <div class="alert alert-danger py-2" role="alert">@TempData["RoleError"]</div>
+}
+@if (TempData["RoleSuccess"] != null)
+{
+    <div class="alert alert-success py-2" role="alert">@TempData["RoleSuccess"]</div>
+}
+
+<div class="content-card">
+    @if (Model.Count == 0)
+    {
+        <div class="dp-empty">
+            <div class="dp-empty-ic"><i class="fa-solid fa-user-shield"></i></div>
+            <h3>No Admins Yet</h3>
+            <p>There are no admin accounts yet.</p>
+            <a href="/Admin/AdminCreate" class="dp-btn dp-btn-primary dp-btn-sm"><i class="fa-solid fa-plus me-1"></i> Create Admin</a>
+        </div>
+    }
+    else
+    {
+    <div class="table-responsive">
+    <table class="dp-table2">
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Roles</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                <tr>
+                    <td>@u.FullName</td>
+                    <td>@u.Email</td>
+                    <td>@u.PhoneNumber</td>
+                    <td>@u.CreatedAt.ToString("MMM dd, yyyy")</td>
+                    <td>
+                        @foreach (var role in u.Roles)
+                        {
+                            <span class="dp-badge dp-badge-s" style="font-size:0.75rem;">@role</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <div class="d-flex gap-1 justify-content-end">
+                            <a href="/Admin/ManagePermissions?userId=@u.UserId" class="dp-btn dp-btn-ghost dp-btn-sm"><i class="fa-solid fa-shield-halved me-1"></i>Permissions</a>
+                            <form asp-action="ToggleAdmin" method="post" asp-antiforgery="true">
+                                <input type="hidden" name="userId" value="@u.UserId" />
+                                <input type="hidden" name="isAdmin" value="false" />
+                                <button type="submit" class="dp-btn dp-btn-danger dp-btn-sm" onclick="return confirm('Revoke Admin access from @(u.FullName)?');">Revoke</button>
+                            </form>
+                            <form asp-action="DeleteAdmin" method="post" asp-antiforgery="true">
+                                <input type="hidden" name="userId" value="@u.UserId" />
+                                <button type="submit" class="dp-btn dp-btn-danger dp-btn-sm" onclick="return confirm('Delete admin account for @(u.FullName)? This cannot be undone.');">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    </div>
+    }
+</div>

@@ -1,0 +1,37 @@
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Use as a User";
+    var displayName = User.Identity?.Name?.Split('@')[0] ?? "Account";
+}
+@await Html.PartialAsync("_PageHero", new { Title = "Use as a User", Subtitle = "You are now using DharmaPatro as a regular user." })
+
+<div class="container-dp section-pad">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="content-card">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="pandit-avatar" style="width:80px;height:80px;font-size:1.6rem;">@string.Concat((displayName.Length > 0 ? displayName : "U").Take(2))</div>
+                    <div>
+                        <h4 style="font-family:var(--font-heading);color:var(--maroon-800);font-weight:700;margin:0;">@displayName</h4>
+                        <div class="text-muted">You are acting in <strong>User mode</strong></div>
+                        <span class="dp-badge status-confirmed mt-1">Pandit account</span>
+                    </div>
+                </div>
+
+                <p class="text-muted">While you are in User mode you can book pandits, manage your bookings, and use the shared user features. Switch back to your Pandit dashboard any time.</p>
+
+                <div class="d-flex gap-2 mt-4 flex-wrap">
+                    <a asp-controller="Pandit" asp-action="Index" class="btn-dp-primary flex-fill text-center"><i class="fa-solid fa-user-tie"></i> Find a Pandit</a>
+                    <a asp-action="MyBookings" class="btn-dp-gold flex-fill text-center"><i class="fa-regular fa-calendar"></i> My Bookings</a>
+                </div>
+                <div class="d-flex gap-2 mt-2 flex-wrap">
+                    <a asp-action="Profile" class="btn-dp-outline flex-fill text-center"><i class="fa-regular fa-user"></i> My Profile</a>
+                    <a asp-controller="Message" asp-action="Index" class="btn-dp-outline flex-fill text-center"><i class="fa-regular fa-comment"></i> Messages</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

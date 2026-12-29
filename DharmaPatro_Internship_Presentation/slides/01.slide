@@ -1,0 +1,27 @@
+<Slide style={{ width: 1280, height: 720, backgroundColor: '#FFFFFF', position: 'relative', padding: 0, fontFamily: 'Calibri' }}>
+    <Box style={{ position: 'absolute', top: 0, left: 0, width: 1280, height: 56, backgroundColor: '#E00000' }} />
+    <Image src="assets/watermark_bust.png" style={{ position: 'absolute', top: 110, left: 415, width: 450, opacity: 0.42 }} />
+
+    <Box style={{ position: 'absolute', top: 56, left: 0, width: 1280, height: 588, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ fontSize: 12, fontWeight: 'bold', letterSpacing: 2.2, color: '#5F5F5F' }}>
+            LINCOLN UNIVERSITY COLLEGE  ·  TEXAS COLLEGE OF MANAGEMENT &amp; IT
+        </Text>
+        <Text style={{ fontSize: 44, fontWeight: 'bold', color: '#E00000', marginTop: 22 }}>
+            Internship Presentation
+        </Text>
+        <Box style={{ width: 96, height: 4, backgroundColor: '#E00000', marginTop: 18 }} />
+        <Text style={{ fontSize: 18, color: '#1A1A1A', marginTop: 22, textAlign: 'center', width: 820, lineHeight: 1.5 }}>
+            DharmaPatro — a Nepali religious services, festival and pandit-booking web platform
+        </Text>
+        <Box style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 40, backgroundColor: '#F7F4F2', borderRadius: 10, padding: '20px 54px' }}>
+            <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#1A1A1A' }}>Basanta Koirala</Text>
+            <Text style={{ fontSize: 14, color: '#5F5F5F', marginTop: 6 }}>LCID LC00017002266  ·  Bachelor of Information Technology (BIT), 8th semester</Text>
+            <Text style={{ fontSize: 14, color: '#5F5F5F', marginTop: 4 }}>Texas Imaginology, Siphal, Chabahil, Kathmandu  ·  15 July to 16 September 2026</Text>
+        </Box>
+    </Box>
+
+    <Box style={{ position: 'absolute', top: 644, left: 0, width: 1280, height: 76, borderTop: '2px solid #E00000', display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '0 64px' }}>
+        <Image src="assets/lincoln_logo.png" style={{ height: 46, width: 176 }} />
+        <Image src="assets/texas_logo.png" style={{ height: 46, width: 132 }} />
+    </Box>
+</Slide>
